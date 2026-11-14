@@ -1,6 +1,8 @@
+using System.Linq;
 using System.Globalization;
 using System.Collections;
 using System.Collections.Generic;
+using AmongUs.Data;
 using HarmonyLib;
 using Hazel;
 using InnerNet;
@@ -10,7 +12,6 @@ using BepInEx.Unity.IL2CPP.Utils.Collections;
 
 using TownOfHost.Modules;
 using static TownOfHost.Translator;
-using System.Linq;
 
 namespace TownOfHost
 {
@@ -62,6 +63,12 @@ namespace TownOfHost
             //HaSボタンを非表示にする
             __instance.modeButtons[1]?.gameObject?.SetActive(false);
 
+            //HnSモードならノーマルモードに変更
+            if (DataManager.Settings.Multiplayer.LastPlayedGameMode == AmongUs.GameOptions.GameModes.HideNSeek)
+                DataManager.Settings.Multiplayer.LastPlayedGameMode = AmongUs.GameOptions.GameModes.Normal;
+            if (DataManager.Settings.Multiplayer.LastPlayedGameMode == AmongUs.GameOptions.GameModes.SeekFools)
+                DataManager.Settings.Multiplayer.LastPlayedGameMode = AmongUs.GameOptions.GameModes.NormalFools;
+
             //マップIdが無効な時画面の操作ができなくなってしまうのを修正
             var mapId = GameOptionsManager.Instance.CurrentGameOptions.MapId;
 
@@ -73,20 +80,8 @@ namespace TownOfHost
         }
         public static void Postfix(CreateGameOptions __instance)
         {
-            //ノーマルモードを選択させる
-            __instance.SelectMode(0, false);
             __instance.SetCurrentServer();
             //__instance.UpdateServerText(ServerManager.Instance.CurrentRegion.Name);
-        }
-    }
-
-    [HarmonyPatch(typeof(CreateGameOptions), nameof(CreateGameOptions.SelectMode))]
-    class CreateGameOptionsSelectModePatch
-    {
-        //通常モードを選択させる
-        public static void Prefix(ref int i)
-        {
-            i = 0;
         }
     }
 
