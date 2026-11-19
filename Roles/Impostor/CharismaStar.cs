@@ -147,6 +147,8 @@ public sealed class CharismaStar : RoleBase, IImpostor, IUsePhantomButton, IDoub
 
         // リストに登録されている人たち
         var count = 0;
+        var vent = GetNearestVent();
+        var gatherPos = vent != null ? (Vector2)vent.transform.position : (Vector2)Player.transform.position;
         foreach (var targetId in gatherChoosePlayers)
         {
             var target = PlayerCatch.GetPlayerById(targetId);
@@ -171,8 +173,9 @@ public sealed class CharismaStar : RoleBase, IImpostor, IUsePhantomButton, IDoub
                 continue;
             }
 
-            // ベントに集合
-            target.MyPhysics.RpcBootFromVent(GetNearestVent().Id);
+            target.inVent = false;
+            target.walkingToVent = false;
+            target.RpcSnapToForced(gatherPos);
             count++;
         }
         if (count == PlayerCatch.AllAlivePlayersCount) Achievements.RpcCompleteAchievement(Player.PlayerId, 0, achievements[0]);
