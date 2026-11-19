@@ -169,7 +169,8 @@ namespace TownOfHost
             //実行
             var state = PlayerState.GetByPlayerId(player.PlayerId);
             if (!force && !GameStates.CalledMeeting) state.IsBlackOut = true; //ブラックアウト
-            if (player.IsModClient() && !force)
+            bool blockReactor = ReactorCheck || IsActive(SystemTypes.Electrical) || IsActive(SystemTypes.Comms);
+            if (player.IsModClient() && (!force || blockReactor))
             {
                 if (player.PlayerId == 0)
                 {
@@ -184,7 +185,7 @@ namespace TownOfHost
                     AmongUsClient.Instance.FinishRpcImmediately(sender);
                 }
             }
-            else if (!ReactorCheck) player.ReactorFlash(0f); //リアクターフラッシュ
+            else if (!blockReactor) player.ReactorFlash(0f); //リアクターフラッシュ
             player.MarkDirtySettings();
             _ = new LateTask(() =>
             {
@@ -192,16 +193,20 @@ namespace TownOfHost
                 player.MarkDirtySettings();
             }, Options.KillFlashDuration.GetFloat(), "RemoveKillFlash");
         }
+        public static bool IsAnySabotageActive()
+            => IsActive(SystemTypes.Reactor) || IsActive(SystemTypes.Laboratory) || IsActive(SystemTypes.HeliSabotage)
+            || IsActive(SystemTypes.LifeSupp) || IsActive(SystemTypes.Electrical) || IsActive(SystemTypes.Comms)
+            || IsActive(SystemTypes.MushroomMixupSabotage);
+
         public static void AllPlayerKillFlash()
         {
             if (SuddenDeathMode.NowSuddenDeathMode || Options.CurrentGameMode is CustomGameMode.MurderMystery) return;
 
-            if (IsActive(SystemTypes.Reactor) || IsActive(SystemTypes.HeliSabotage))
+            // 停電などが残っていると、全員向けのリアクター/ヘリ開始が本物のサボになる
+            if (IsAnySabotageActive())
             {
                 foreach (var pc in PlayerCatch.AllPlayerControls)
-                {
                     pc.KillFlash(true);
-                }
                 return;
             }
             var systemtypes = GetCriticalSabotageSystemType();
