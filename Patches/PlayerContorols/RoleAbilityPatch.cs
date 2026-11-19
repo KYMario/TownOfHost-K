@@ -497,13 +497,17 @@ namespace TownOfHost
                         writer2.Write(id);
                         AmongUsClient.Instance.FinishRpcImmediately(writer2);
                     }, 0.1f, "Vent- BootFromVent", true);
-                    _ = new LateTask(() =>
+                    // カムバッカーは戻し入れると、飛んだあとに入ったベントへ引き戻される
+                    if (!user.Is(CustomRoles.Comebacker))
                     {
-                        VentPlayers.TryAdd(__instance.myPlayer.PlayerId, 0);
-                        MessageWriter writer2 = AmongUsClient.Instance.StartRpcImmediately(__instance.NetId, (byte)RpcCalls.EnterVent, SendOption.None, clientId);
-                        writer2.Write(id);
-                        AmongUsClient.Instance.FinishRpcImmediately(writer2);
-                    }, 0.25f, "Vent- EnterVent", null);
+                        _ = new LateTask(() =>
+                        {
+                            VentPlayers.TryAdd(__instance.myPlayer.PlayerId, 0);
+                            MessageWriter writer2 = AmongUsClient.Instance.StartRpcImmediately(__instance.NetId, (byte)RpcCalls.EnterVent, SendOption.None, clientId);
+                            writer2.Write(id);
+                            AmongUsClient.Instance.FinishRpcImmediately(writer2);
+                        }, 0.25f, "Vent- EnterVent", null);
+                    }
                     //BootFromVentで255とかしてもできるが、タイミングがよくわかんないので上ので今のとこはおｋ
                 }
                 CustomRoleManager.OnEnterVent(__instance, id);

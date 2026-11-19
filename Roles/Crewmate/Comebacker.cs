@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using UnityEngine;
 using HarmonyLib;
+using Hazel;
+using InnerNet;
 
 using TownOfHost.Roles.Core;
-using Hazel;
 
 namespace TownOfHost.Roles.Crewmate;
 
@@ -64,11 +65,8 @@ public sealed class Comebacker : RoleBase
             var tp = OldPosition;
             ventcount++;
             pos += (int)Vector2.Distance(Player.GetTruePosition(), OldPosition);
-            _ = new LateTask(() =>
-            {
-                Player.RpcSnapToForced(tp + new Vector2(0f, 0.1f));
-                Logger.Info("ベントに飛ぶよ!", "Comebacker");
-            }, 1f, "TP");
+            // 移動禁止の追い出し(0.1秒)が終わってから飛ばす。戻し入れより先に着地させる
+            _ = new LateTask(() => SnapOut(tp + new Vector2(0f, 0.1f)), 0.35f, "TP");
         }
         ShipStatus.Instance.AllVents.DoIf(vent => vent.Id == ventId, vent => OldPosition = (Vector2)vent.transform.position);
         Logger.Info("ベントを設定するよ!", "Comebacker");
@@ -89,6 +87,22 @@ public sealed class Comebacker : RoleBase
         return $"<size=50%><color={RoleInfo.RoleColorCode}>{string.Format(GetString("ComebackLowerText"), ComebackPosString)}</color></size>";
     }
 
+    void SnapOut(Vector2 position)
+    {
+        if (Player == null || !Player.IsAlive()) return;
+        var net = Player.NetTransform;
+        if (net == null) return;
+        var sid = (ushort)(net.lastSequenceId + 128);
+        try { net.SnapTo(position, sid); } catch { }
+        var writer = AmongUsClient.Instance.StartRpcImmediately(net.NetId, (byte)RpcCalls.SnapTo, SendOption.Reliable, -1);
+        NetHelpers.WriteVector2(position, writer);
+        writer.Write((ushort)(net.lastSequenceId + 4));
+        AmongUsClient.Instance.FinishRpcImmediately(writer);
+        Player.inVent = false;
+        Player.walkingToVent = false;
+        Player.moveable = true;
+        Logger.Info($"ベントに飛ぶよ! pos={position}", "Comebacker");
+    }
     public void RpcSetVent()
     {
         if (!AmongUsClient.Instance.AmHost) return;
