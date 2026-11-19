@@ -6,6 +6,7 @@ using UnityEngine;
 using AmongUs.Data;
 
 using TownOfHost.Modules;
+using TownOfHost.Patches;
 using TownOfHost.Roles.Core;
 using TownOfHost.Roles.Core.Interfaces;
 using TownOfHost.Roles.Crewmate;
@@ -37,6 +38,7 @@ namespace TownOfHost
 
             if (!GameStates.IsModHost) return;
             if (__instance == null) return;
+            if (__instance.AmOwner) HideVentAnimation.ApplyLidVisuals();
 
             if (Options.CurrentGameMode is CustomGameMode.TaskBattle && GameStates.InGame && GameStates.IsInTask && GameStates.introDestroyed)
             {

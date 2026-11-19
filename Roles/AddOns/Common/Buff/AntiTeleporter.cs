@@ -41,8 +41,9 @@ namespace TownOfHost.Roles.AddOns.Common
             foreach (var pc in PlayerCatch.AllPlayerControls)
             {
                 if (pc == null || !pc.Is(CustomRoles.AntiTeleporter)) continue;
-                if (IsUsingUnsafeTransport(pc)) continue;
-                MeetingStartPositions[pc.PlayerId] = pc.transform.position;
+                // リフト・ジップライン途中は戻すと空中や壁に埋まる
+                if (IsUsingMovingTransport(pc)) continue;
+                MeetingStartPositions[pc.PlayerId] = GetSafeReturnPosition(pc.transform.position);
             }
         }
 
@@ -99,13 +100,17 @@ namespace TownOfHost.Roles.AddOns.Common
 
         public static Vector2 GetSafeReturnPosition(Vector2 basePosition)
         {
+            if (TryGetNearestLadderLanding(basePosition, out var landing))
+                basePosition = landing;
+
             var start = PushAwayFromMeetingTable(basePosition);
             foreach (var candidate in EnumerateCandidatePositions(start))
             {
+                if (IsMidLadderShaft(candidate)) continue;
                 if (!IsBlocked(candidate)) return candidate;
             }
 
-            return start + Vector2.down * 0.9f;
+            return start + Vector2.right * 0.7f;
         }
 
         private static Vector2 PushAwayFromMeetingTable(Vector2 position)
@@ -164,7 +169,7 @@ namespace TownOfHost.Roles.AddOns.Common
                 new Vector2(-1f, -1f).normalized,
             };
 
-            var radii = new[] { 0.25f, 0.45f, 0.7f, 1.0f, 1.3f, 1.6f };
+            var radii = new[] { 0.25f, 0.45f, 0.7f, 1.0f, 1.3f, 1.6f, 2.1f };
             foreach (var radius in radii)
             {
                 foreach (var direction in directions)
@@ -189,13 +194,79 @@ namespace TownOfHost.Roles.AddOns.Common
             return false;
         }
 
-        private static bool IsUsingUnsafeTransport(PlayerControl pc)
+        private static bool IsUsingMovingTransport(PlayerControl pc)
         {
-            if (pc?.MyPhysics?.Animations?.IsPlayingAnyLadderAnimation() == true) return true;
             if (pc?.inMovingPlat == true) return true;
             if (pc != null && PlayerControlRpcUseZiplinePatch.IsUsingZipline(pc)) return true;
             if (pc != null && pc.UseMovingPlatform()) return true;
             return false;
+        }
+
+        private static bool TryGetNearestLadderLanding(Vector2 position, out Vector2 landing)
+        {
+            landing = position;
+            if (!IsOnLadderPath(position, 0.9f, out var closerEnd, out var fartherEnd)) return false;
+            if (!IsBlocked(closerEnd))
+            {
+                landing = closerEnd;
+                return true;
+            }
+            if (!IsBlocked(fartherEnd))
+            {
+                landing = fartherEnd;
+                return true;
+            }
+            landing = closerEnd;
+            return true;
+        }
+
+        private static bool IsMidLadderShaft(Vector2 position)
+        {
+            if (!IsOnLadderPath(position, 0.55f, out var closerEnd, out var fartherEnd)) return false;
+            return Vector2.Distance(position, closerEnd) > 0.55f && Vector2.Distance(position, fartherEnd) > 0.55f;
+        }
+
+        private static bool IsOnLadderPath(Vector2 position, float threshold, out Vector2 closerEnd, out Vector2 fartherEnd)
+        {
+            closerEnd = position;
+            fartherEnd = position;
+            Ladder[] ladders;
+            try { ladders = UnityEngine.Object.FindObjectsOfType<Ladder>(); }
+            catch { return false; }
+            if (ladders == null || ladders.Length == 0) return false;
+
+            var best = threshold;
+            var found = false;
+            foreach (var ladder in ladders)
+            {
+                if (ladder == null) continue;
+                Vector2 a = ladder.transform.position;
+                Vector2 b = ladder.Destination != null ? (Vector2)ladder.Destination.transform.position : a;
+                var dist = DistancePointToSegment(position, a, b);
+                if (dist >= best) continue;
+                best = dist;
+                if (Vector2.Distance(position, a) <= Vector2.Distance(position, b))
+                {
+                    closerEnd = a;
+                    fartherEnd = b;
+                }
+                else
+                {
+                    closerEnd = b;
+                    fartherEnd = a;
+                }
+                found = true;
+            }
+            return found;
+        }
+
+        private static float DistancePointToSegment(Vector2 point, Vector2 start, Vector2 end)
+        {
+            var ab = end - start;
+            var lengthSq = ab.sqrMagnitude;
+            if (lengthSq < 0.0001f) return Vector2.Distance(point, start);
+            var t = Mathf.Clamp01(Vector2.Dot(point - start, ab) / lengthSq);
+            return Vector2.Distance(point, start + (ab * t));
         }
     }
 }

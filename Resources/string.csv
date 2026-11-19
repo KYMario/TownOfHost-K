@@ -1026,6 +1026,7 @@
 "CantUseVentTrueCount","True Count","適用する生存人数"
 "MaxInVentMode","Vent Max Time Mode","ベント内の最大時間を設ける"
 "MaxInVentTime","Vent Max Time","ベント内の最大時間"
+"HideVentAnimationFromVanilla","Hide Vent Open/Close Animation","ベントの開閉のアニメーションを見せない"
 "CantUseZipLineTotop","Can't Use ZipLine To top  <#ff9900>Ⓕ</color>","ジップライン(上昇)が使えない  <#ff9900>Ⓕ</color>"
 "CantUseZipLineTodown","Can't Use ZipLine To down  <#ff9900>Ⓕ</color>","ジップライン(下降)が使えない  <#ff9900>Ⓕ</color>"
 "AirShipPlatform","AfterMeeting Set Platform","会議後、昇降機のリフトを移動させる  <#ff3300>Ⓐ</color>"

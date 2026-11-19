@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
+using HarmonyLib;
 using UnityEngine;
 using Hazel;
 
@@ -91,11 +91,6 @@ class VentManager
 
             if (ventpc.Value > MaxInVentTime)
             {
-                /*if (!CoEnterVentPatch.VentPlayers.ContainsKey(ventpc.Key))
-                {
-                    del.Add(ventpc.Key);
-                    continue;
-                }*/
                 pc.MyPhysics.RpcBootFromVent(VentilationSystemUpdateSystemPatch.NowVentId.TryGetValue(ventpc.Key, out var ventid) ? ventid : 0);
                 _delList.Add(ventpc.Key);
             }

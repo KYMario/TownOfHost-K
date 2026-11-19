@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using TownOfHost.Patches;
 using TownOfHost.Roles.Core;
 using UnityEngine;
 
@@ -94,6 +95,7 @@ public static class AdminProvider
                 NumImpostors = numImpostors,
             };
         }
+        HideVentAnimation.AddHiddenPlayersToAdmin(allAdmins, countedPlayers);
         NowAdmin = allAdmins;
         return allAdmins;
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using TownOfHost.Modules;
+using TownOfHost.Patches;
 using UnityEngine;
 
 namespace TownOfHost
@@ -95,6 +96,8 @@ namespace TownOfHost
 
             if (GameStates.IsModHost && Main.UseWebHook.Value) UtilsWebHook.WH_ShowActiveRoles();
             PlayerCatch.CountAlivePlayers(true);
+            HideVentAnimation.CacheAll();
+            HideVentAnimation.ApplyLidVisuals();
             TaskBattle.IsRTAMode = Options.CurrentGameMode == CustomGameMode.TaskBattle && PlayerCatch.AllPlayerControls.Count() == (Options.EnableGM.GetBool() ? 2 : 1);
             //RTAモードじゃないならLateTaskを作らない
             if (!TaskBattle.IsRTAMode) return;
@@ -122,6 +125,7 @@ namespace TownOfHost
         }
         public static void Postfix()
         {
+            HideVentAnimation.RevealAll();
             // 全プレイヤーを湧いてない状態にする
             foreach (var state in PlayerState.AllPlayerStates.Values)
             {

@@ -35,6 +35,16 @@ class VentilationSystemUpdateSystemPatch
             roleClass.OnVentilationSystemUpdate(player, op, ventId);
         }
 
+        if (HideVentAnimation.ShouldHide())
+        {
+            Logger.Info($"VentilationSystem {op} player={player?.PlayerId} vent={ventId}", "VentLid");
+            HideVentAnimation.NoteVent(player.PlayerId, ventId);
+            if (op is VentilationSystem.Operation.Enter or VentilationSystem.Operation.Move)
+                HideVentAnimation.HideFromOthers(player, true);
+            else if (op is VentilationSystem.Operation.Exit or VentilationSystem.Operation.BootImpostors)
+                HideVentAnimation.ShowToOthers(player);
+        }
+
         if (Options.CurrentGameMode == CustomGameMode.TaskBattle)
             return false; //タスバトだとベント掃除で追い出されないように～
 
