@@ -38,7 +38,7 @@ namespace TownOfHost
         }
 
         public static NetworkedPlayerInfo GetPlayerInfoById(int PlayerId) =>
-            GameData.Instance.AllPlayers.ToArray().Where(info => info.PlayerId == PlayerId).FirstOrDefault();
+            GameData.Instance.AllPlayers.ToArray().FirstOrDefault(info => info.PlayerId == PlayerId);
 
         public static string GetLogPlayerName(this NetworkedPlayerInfo info)
         {

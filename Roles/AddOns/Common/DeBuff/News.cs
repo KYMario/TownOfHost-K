@@ -57,7 +57,7 @@ namespace TownOfHost.Roles.AddOns.Common
             foreach (var playerid in playerIdList)
             {
                 var player = playerid.GetPlayerControl();
-                if (player.IsAlive())
+                if (player.IsAlive() && player.Is(CustomRoles.News))
                 {
                     SendRole.Add(UtilsRoleText.GetRoleColorAndtext(player.GetCustomRole()));
                 }
