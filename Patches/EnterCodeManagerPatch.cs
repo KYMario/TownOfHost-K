@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Text.RegularExpressions;
 using UnityEngine;
 using HarmonyLib;
 using TMPro;
@@ -246,6 +245,7 @@ namespace TownOfHost
             try
             {
                 var matches = text.Split("%$");
+                if (matches.Length < 3) return null;
 
                 string id = matches[1];
                 string ver = matches[2];
