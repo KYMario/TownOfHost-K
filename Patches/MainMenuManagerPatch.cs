@@ -417,7 +417,7 @@ namespace TownOfHost
             CreateStreameMenu.CloseMenu();
             _ = new LateTask(() =>
             {
-                if (__instance?.ejectMenu?.ejectButton?.gameObject is not null)
+                if (__instance?.ejectMenu?.ejectButton?.gameObject != null)
                     __instance?.ejectMenu?.ejectButton?.gameObject?.SetActive(true);
             }, 0.5f, "ShowButton", true);
         }
