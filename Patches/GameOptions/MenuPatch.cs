@@ -10,6 +10,7 @@ using TownOfHost.Modules;
 using TownOfHost.Roles.Core;
 using static TownOfHost.Translator;
 using static TownOfHost.GameSettingMenuStartPatch;
+using BepInEx.Unity.IL2CPP.Utils.Collections;
 
 namespace TownOfHost
 {
@@ -375,7 +376,7 @@ namespace TownOfHost
                             Object.Destroy(sub.gameObject);
                         }
 
-                        CreateOptions(tab, menus, crmenus, __instance.RoleSettingsTab.transform.parent);
+                        __instance.StartCoroutine(CreateOptions(tab, menus, crmenus, __instance.RoleSettingsTab.transform.parent).WrapToIl2Cpp());
                     }));
 
                     ModSettingsTab.roleTabs.Add(tabButton);
@@ -569,14 +570,15 @@ namespace TownOfHost
             }
         }
 
-        public static void CreateOptions(TabGroup tab, Dictionary<TabGroup, GameObject> menus, Dictionary<CustomRoles, GameObject> crmenus, Transform tabtransfrom, bool forceAllTabs = false)
+        public static System.Collections.IEnumerator CreateOptions(TabGroup tab, Dictionary<TabGroup, GameObject> menus, Dictionary<CustomRoles, GameObject> crmenus, Transform tabtransfrom, bool forceAllTabs = false)
         {
-            if (!forceAllTabs && tabGenerated.Contains(tab)) return;
+            if (!forceAllTabs && tabGenerated.Contains(tab)) yield break;
             var template = GetTeamplate();
-            if (template == null) return;
+            if (template == null) yield break;
             var LabelBackgroundSprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.Label.LabelBackground.png");
             var LabelBackgroundToolSprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.Label.LabelBackgroundTool.png");
             var ShowOptionSprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.ShowOption.png");
+            var index = 0; // オプション生成数
 
             foreach (var option in OptionItem.AllOptions)
             {
@@ -603,7 +605,7 @@ namespace TownOfHost
                         {
                             roleopts.Add(option);
                         }
-                        continue;
+                        goto YieldIfNeeded;
                     }
                     //役職設定の場合
                     if (parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned)
@@ -922,6 +924,16 @@ namespace TownOfHost
                     }
                 }
                 option.OptionBehaviour.gameObject.active = true;
+                goto YieldIfNeeded;
+
+                // 設定を50個作ったら1フレーム待たせる
+            YieldIfNeeded:
+                index++;
+                if (index % 50 == 0)
+                {
+                    index = 0;
+                    yield return null;
+                }
             }
 
             tabGenerated.Add(tab);
