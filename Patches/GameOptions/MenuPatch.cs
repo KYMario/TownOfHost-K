@@ -587,9 +587,9 @@ namespace TownOfHost
                 if (option.ParentRole != CustomRoles.NotAssigned && option.Name != "Maximum") continue;
 
                 CreateOption(option, template, LabelBackgroundSprite, LabelBackgroundToolSprite, ShowOptionSprite, tabtransfrom, menus, crmenus);
-                // 設定を50個作ったら1フレーム待たせる
+                // 設定を30個作ったら1フレーム待たせる
                 index++;
-                if (index % (tab == TabGroup.MainSettings ? 25 : 50) == 0)
+                if (index % 30 == 0)
                 {
                     index = 0;
                     yield return null;
@@ -612,6 +612,7 @@ namespace TownOfHost
                     crlist[parentrole] : list[option.Tab];
                     var defotabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab");
                     var tabtitle = Object.Instantiate(defotabtitle, optionsMenu.transform);
+                    tabtitle.gameObject.SetActive(false);
                     var chm = tabtitle.transform.FindChild("CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
                     CategoryHeaderEditRole[] tabsubtitle = chm.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
                     chm.Title.DestroyTranslator();
@@ -632,6 +633,7 @@ namespace TownOfHost
                 {
                     var optionsMenu = crlist[parentrole];
                     var stringOption = Object.Instantiate(template, optionsMenu.transform);
+                    stringOption.gameObject.SetActive(false);
                     crOptions[parentrole].Add(stringOption);
                     roleopts.Add(option);
                     stringOption.TitleText.text = $"<b>{option.GetName()}</b>";
@@ -711,6 +713,7 @@ namespace TownOfHost
                 {
                     var optionsMenu = list[option.Tab];
                     var stringOption = Object.Instantiate(template, optionsMenu.transform);
+                    stringOption.gameObject.SetActive(false);
                     scOptions[option.Tab].Add(stringOption);
                     stringOption.TitleText.text = $"<b>{option.GetName()}</b>";
                     stringOption.Value = stringOption.oldValue = option.CurrentValue;
@@ -957,7 +960,6 @@ namespace TownOfHost
                     option.OptionBehaviour = stringOption;
                 }
             }
-            option.OptionBehaviour.gameObject.active = true;
         }
 
         public static StringOption GetTeamplate()
@@ -993,8 +995,8 @@ namespace TownOfHost
             var valueTMP = template.ValueText.transform;
             {
                 pos = valueTMP.localPosition;
-                // これを無効化しないと50個目以降のオプションのValueTextの位置がおかしくなってしまうのでコメントアウト。
-                // コメントアウトしても動作への影響は無さそうだった。
+                // これを無効化しないと生成50個目以降のオプションのValueTextの位置がおかしくなってしまうのでコメントアウト。
+                // なお、コメントアウトしても動作への影響は無さそうだった。
                 //valueTMP.localPosition = new Vector3(pos.x + 2.5f, pos.y, pos.z);
                 scale = valueTMP.localScale;
                 valueTMP.localScale = new Vector3(scale.x, scale.y, scale.z);
