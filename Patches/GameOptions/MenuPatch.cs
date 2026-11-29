@@ -443,8 +443,9 @@ namespace TownOfHost
                                 // オプションが生成されるまで待つ。
                                 // ただし、2秒経ったらあきらめる。
                                 var waitTime = 0f;
-                                while (opt.OptionBehaviour == null && waitTime < 2f)
+                                while (waitTime < 2f)
                                 {
+                                    if (tabGenerated.Contains(opt.Tab) && opt.OptionBehaviour != null && opt.OptionBehaviour.gameObject.activeInHierarchy) break;
                                     waitTime += Time.fixedDeltaTime;
                                     yield return null;
                                 }
