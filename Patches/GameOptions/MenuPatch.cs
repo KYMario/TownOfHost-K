@@ -10,6 +10,7 @@ using TownOfHost.Modules;
 using TownOfHost.Roles.Core;
 using static TownOfHost.Translator;
 using static TownOfHost.GameSettingMenuStartPatch;
+using BepInEx.Unity.IL2CPP.Utils.Collections;
 
 namespace TownOfHost
 {
@@ -375,7 +376,7 @@ namespace TownOfHost
                             Object.Destroy(sub.gameObject);
                         }
 
-                        CreateOptions(tab, menus, crmenus, __instance.RoleSettingsTab.transform.parent);
+                        __instance.StartCoroutine(CreateOptions(tab, menus, crmenus, __instance.RoleSettingsTab.transform.parent).WrapToIl2Cpp());
                     }));
 
                     ModSettingsTab.roleTabs.Add(tabButton);
@@ -424,7 +425,7 @@ namespace TownOfHost
                         void scroll(OptionItem op)
                         {
                             var opt = op;
-                            while (opt.Parent != null && (!opt.GetBool() || roleopts.Contains(opt)))
+                            while (opt.Parent != null && (!opt.GetBool() || (opt.ParentRole is not CustomRoles.NotAssigned && opt.CustomRole is CustomRoles.NotAssigned)))
                             {
                                 opt = opt.Parent;
                             }
@@ -436,15 +437,26 @@ namespace TownOfHost
                                 tabButtons[tabIndex].OnClick.Invoke();
                             }
 
-                            _ = new LateTask(() =>
+                            __instance.StartCoroutine(ScrollCoroutine().WrapToIl2Cpp());
+                            System.Collections.IEnumerator ScrollCoroutine()
                             {
-                                if (!(ModSettingsTab?.gameObject?.active ?? false)) return;
+                                // オプションが生成されるまで待つ。
+                                // ただし、2秒経ったらあきらめる。
+                                var waitTime = 0f;
+                                while (waitTime < 2f)
+                                {
+                                    if (tabGenerated.Contains(opt.Tab) && opt.OptionBehaviour != null && opt.OptionBehaviour.gameObject.activeInHierarchy) break;
+                                    waitTime += Time.fixedDeltaTime;
+                                    yield return null;
+                                }
+                                if (opt.OptionBehaviour == null || !opt.OptionBehaviour.gameObject.activeInHierarchy) yield break;
+                                if (!(ModSettingsTab?.gameObject?.active ?? false)) yield break;
                                 ModSettingsTab.scrollBar.velocity = Vector2.zero;
                                 var relativePosition = ModSettingsTab.scrollBar.transform.InverseTransformPoint(opt.OptionBehaviour.transform.FindChild("Title Text").transform.position);// Scrollerのローカル空間における座標に変換
                                 var scrollAmount = 1 - relativePosition.y;
                                 ModSettingsTab.scrollBar.Inner.localPosition = ModSettingsTab.scrollBar.Inner.localPosition + Vector3.up * scrollAmount;  // 強制スクロール
                                 ModSettingsTab.scrollBar.ScrollRelative(Vector2.zero);
-                            }, 0.1f, "", true);
+                            }
                         }
                     });
                 }
@@ -569,363 +581,396 @@ namespace TownOfHost
             }
         }
 
-        public static void CreateOptions(TabGroup tab, Dictionary<TabGroup, GameObject> menus, Dictionary<CustomRoles, GameObject> crmenus, Transform tabtransfrom, bool forceAllTabs = false)
+        public static System.Collections.IEnumerator CreateOptions(TabGroup tab, Dictionary<TabGroup, GameObject> menus, Dictionary<CustomRoles, GameObject> crmenus, Transform tabtransfrom, bool forceAllTabs = false)
         {
-            if (!forceAllTabs && tabGenerated.Contains(tab)) return;
+            if (!forceAllTabs && tabGenerated.Contains(tab)) yield break;
             var template = GetTeamplate();
-            if (template == null) return;
+            if (template == null) yield break;
             var LabelBackgroundSprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.Label.LabelBackground.png");
             var LabelBackgroundToolSprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.Label.LabelBackgroundTool.png");
             var ShowOptionSprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.ShowOption.png");
+            var index = 0; // オプション生成数
 
             foreach (var option in OptionItem.AllOptions)
             {
                 if (!forceAllTabs && option.Tab != tab) continue;
-                if (option.OptionBehaviour == null)
+                // 役職設定は後回しにする。役職設定画面を開いた際に生成
+                if (option.ParentRole != CustomRoles.NotAssigned && option.Name != "Maximum") continue;
+
+                CreateOption(option, template, LabelBackgroundSprite, LabelBackgroundToolSprite, ShowOptionSprite, tabtransfrom, menus, crmenus);
+                // 設定を30個作ったら1フレーム待たせる
+                index++;
+                if (index % 30 == 0)
                 {
-                    var parentrole = option.ParentRole;
-                    //タブの場合
-                    if ((option as ObjectOptionitem)?.IsHedderObject is true)
-                    {
-                        var optionsMenu = parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned ?
-                        crlist[parentrole] : list[option.Tab];
-                        var defotabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab");
-                        var tabtitle = Object.Instantiate(defotabtitle, optionsMenu.transform);
-                        var chm = tabtitle.transform.FindChild("CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
-                        CategoryHeaderEditRole[] tabsubtitle = chm.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
-                        chm.Title.DestroyTranslator();
-                        chm.Title.text = $"<b>{option.GetName(false)}</b>";
-                        option.OptionHedder = chm;
-                        tabtitle.name = option.Name;
-                        tabtitle.transform.localPosition = new Vector3(-0.7789f, -0.15f, -10);
-
-                        if (parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned)
-                        {
-                            roleopts.Add(option);
-                        }
-                        continue;
-                    }
-                    //役職設定の場合
-                    if (parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned)
-                    {
-                        var optionsMenu = crlist[parentrole];
-                        var stringOption = Object.Instantiate(template, optionsMenu.transform);
-                        crOptions[parentrole].Add(stringOption);
-                        roleopts.Add(option);
-                        stringOption.TitleText.text = $"<b>{option.GetName()}</b>";
-                        stringOption.Value = stringOption.oldValue = option.CurrentValue;
-                        stringOption.ValueText.text = "読み込み中..";
-                        stringOption.name = option.Name;
-                        stringOption.LabelBackground.sprite = option.Tooltip.Invoke() == "" ? LabelBackgroundSprite : LabelBackgroundToolSprite;
-                        if (option.HideValue)
-                        {
-                            stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
-                            stringOption.MinusBtn.transform.localPosition = new Vector3(100, 100, 100);
-                        }
-                        // フィルターオプション、属性設定なら
-                        if (option is FilterOptionItem or AssignOptionItem)
-                        {
-                            stringOption.MinusBtn.OnClick = new();
-                            stringOption.MinusBtn.OnClick.AddListener((System.Action)(() =>
-                            {
-                                if (option is FilterOptionItem filterOptionItem) filterOptionItem.SetRoleValue(parentrole);
-                                if (option is AssignOptionItem assignoptionitem) assignoptionitem.SetRoleValue(new());
-                            }));
-                            stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<size=80%>←";
-                            stringOption.PlusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
-                            stringOption.PlusBtn.OnClick = new();
-                            stringOption.PlusBtn.OnClick.AddListener((System.Action)(() =>
-                            {
-                                CustomRoles[] notAssign = [];
-                                var (imp, mad, crew, neu, addon) = (true, true, true, true, true);
-                                if (option is FilterOptionItem filterOptionItem)
-                                {
-                                    notAssign = filterOptionItem.NotAssin?.Invoke() ?? [];
-                                    (imp, mad, crew, neu, addon) = filterOptionItem.roles;
-                                    ShowFilter.NowOption = option;
-                                    ShowFilter.CreateFilterOptionMenu(tabtransfrom, null, notAssign, (imp, mad, crew, neu, addon));
-                                    return;
-                                }
-                                if (option is AssignOptionItem assignoptionitem)
-                                {
-                                    notAssign = assignoptionitem.NotAssin?.Invoke() ?? [];
-                                    (imp, mad, crew, neu, addon) = assignoptionitem.roles;
-
-                                    ShowFilter.NowOption = option;
-                                    ShowFilter.CreateFilterOptionMenu(tabtransfrom, assignoptionitem.RoleValues[AssignOptionItem.Getpresetid()], notAssign, (imp, mad, crew, neu, addon));
-                                    return;
-                                }
-                            }));
-                        }
-                        if ((option as ObjectOptionitem)?.ClickActionkey is not null)
-                        {
-                            stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
-                            stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
-                            stringOption.MinusBtn.OnClick = new();
-                            stringOption.MinusBtn.OnClick.AddListener((Action)(() =>
-                            {
-                                SetAction((option as ObjectOptionitem)?.ClickActionkey, tabtransfrom);
-                            }));
-                        }
-                        if (option.Tooltip.Invoke() is not "")//一旦こういう実装にしているが、？マークをどこかに設置してでもいいかも?
-                        {
-                            stringOption.LabelBackground.gameObject.AddComponent<PassiveButton>();
-                            stringOption.LabelBackground.gameObject.AddComponent<BoxCollider2D>().autoTiling = true;
-                            var passive = stringOption.LabelBackground.gameObject.GetComponent<PassiveButton>();
-                            passive.OnMouseOut = new();
-                            passive.OnMouseOver = new();
-                            passive.OnClick = new();
-                            passive.OnMouseOut.AddListener((Action)(() => ToolTip.Hide()));
-                            passive.OnMouseOver.AddListener((Action)(() => ToolTip.Show(passive, option.Tooltip.Invoke(), null)));
-                        }
-
-                        var transform = stringOption.ValueText.transform;
-                        var pos = transform.localPosition;
-                        transform.localPosition = new Vector3(pos.x + 0.7322f, pos.y, pos.z);
-                        stringOption.SetClickMask(optionsMenu.ButtonClickMask);
-                        option.OptionBehaviour = stringOption;
-                    }
-                    else
-                    {
-                        var optionsMenu = list[option.Tab];
-                        var stringOption = Object.Instantiate(template, optionsMenu.transform);
-                        scOptions[option.Tab].Add(stringOption);
-                        stringOption.TitleText.text = $"<b>{option.GetName()}</b>";
-                        stringOption.Value = stringOption.oldValue = option.CurrentValue;
-                        stringOption.ValueText.text = "読み込み中..";
-                        stringOption.name = option.Name;
-
-                        stringOption.LabelBackground.sprite = option.Tooltip.Invoke() == "" ? LabelBackgroundSprite : LabelBackgroundToolSprite;
-
-                        if (option.IsHeader)
-                        {
-                            var marksprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.Label.{option.Name}.png");
-                            if (UtilsRoleInfo.GetRoleByInputName(GetString(option.Name), out var role, true) && role.IsVanilla())
-                            {
-                                var roleb = RoleManager.Instance.AllRoles.ToArray().Where(x => x.Role == role.GetRoleTypes()).FirstOrDefault();
-
-                                if (roleb is not null)
-                                {
-                                    marksprite = roleb.RoleIconSolid;
-                                }
-                            }
-                            if (marksprite is not null)
-                            {
-                                var mark = Object.Instantiate(stringOption.LabelBackground, stringOption.transform);
-                                mark.sprite = marksprite;
-                                mark.transform.localPosition = new Vector3(0.53f, -0.062f, -10.1f);
-                                mark.transform.localScale = new Vector3(0.26f, 0.85f, 1);
-                            }
-                        }
-                        if (option.HideValue)
-                        {
-                            stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
-                            stringOption.MinusBtn.transform.localPosition = new Vector3(100, 100, 100);
-                        }
-                        // フィルターオプション、属性設定なら
-                        if (option is FilterOptionItem or AssignOptionItem)
-                        {
-                            stringOption.MinusBtn.OnClick = new();
-                            stringOption.MinusBtn.OnClick.AddListener((System.Action)(() =>
-                            {
-                                if (option is FilterOptionItem filterOptionItem) filterOptionItem.SetRoleValue(parentrole);
-                                if (option is AssignOptionItem assignoptionitem) assignoptionitem.SetRoleValue(new());
-                            }));
-                            stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<size=80%>←";
-                            stringOption.PlusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
-                            stringOption.PlusBtn.OnClick = new();
-                            stringOption.PlusBtn.OnClick.AddListener((System.Action)(() =>
-                            {
-                                CustomRoles[] notAssign = [];
-                                var (imp, mad, crew, neu, addon) = (true, true, true, true, true);
-                                if (option is FilterOptionItem filterOptionItem)
-                                {
-                                    notAssign = filterOptionItem.NotAssin?.Invoke() ?? [];
-                                    (imp, mad, crew, neu, addon) = filterOptionItem.roles;
-                                }
-                                if (option is AssignOptionItem assignoptionitem)
-                                {
-                                    notAssign = assignoptionitem.NotAssin?.Invoke() ?? [];
-                                    (imp, mad, crew, neu, addon) = assignoptionitem.roles;
-
-                                    ShowFilter.NowOption = option;
-                                    ShowFilter.CreateFilterOptionMenu(tabtransfrom, assignoptionitem.RoleValues[AssignOptionItem.Getpresetid()], notAssign, (imp, mad, crew, neu, addon));
-                                    return;
-                                }
-                                ShowFilter.NowOption = option;
-                                ShowFilter.CreateFilterOptionMenu(tabtransfrom, null, notAssign, (imp, mad, crew, neu, addon));
-                            }));
-                        }
-                        if (option.CustomRole is not CustomRoles.NotAssigned and not CustomRoles.GM)
-                        {
-                            var button = Object.Instantiate(GameSettingMenu.Instance.GameSettingsButton, stringOption.transform);
-                            button.inactiveSprites.GetComponent<SpriteRenderer>().sprite =
-                            button.selectedSprites.GetComponent<SpriteRenderer>().sprite = null;
-
-                            button.OnClick = new();
-                            button.buttonText.DestroyTranslator();
-                            button.buttonText.text = " ";
-                            button.gameObject.name = $"{option.Name}OptionButton";
-                            button.transform.localPosition = new Vector3(-2.46f, 0.0446f, -2);
-                            button.transform.localScale = new Vector3(1.44f, 1.14f, 1f);
-                            button.activeSprites.GetComponent<SpriteRenderer>().sprite = option.Tooltip.Invoke() == "" ? LabelBackgroundSprite : LabelBackgroundToolSprite;
-                            button.activeSprites.GetComponent<SpriteRenderer>().color = UtilsRoleText.GetRoleColor(option.CustomRole).ShadeColor(0.2f).SetAlpha(0.35f);
-
-                            button.OnClick.AddListener((System.Action)(() =>
-                            {
-                                if (NowRoleTab is not CustomRoles.NotAssigned)
-                                {
-                                    var atabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab/CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
-                                    CategoryHeaderEditRole[] stabsubtitle = atabtitle.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
-                                    atabtitle.Title.DestroyTranslator();
-                                    atabtitle.Title.text = GetString("TabGroup." + ModoruTabu.Item1);
-
-                                    atabtitle.Background.color = ModColors.Gray;
-                                    atabtitle.Title.color = Color.white;
-                                    NowRoleTab = CustomRoles.NotAssigned;
-                                    menus[ModoruTabu.Item1].SetActive(true);
-                                    crmenus[option.CustomRole].SetActive(false);
-                                    foreach (var sub in stabsubtitle)
-                                    {
-                                        Object.Destroy(sub.gameObject);
-                                    }
-                                    ModSettingsTab.scrollBar.velocity = Vector2.zero;
-                                    ModSettingsTab.scrollBar.ScrollRelative(Vector2.zero);
-                                    ModSettingsTab.scrollBar.Inner.localPosition = new Vector3(ModSettingsTab.scrollBar.Inner.localPosition.x, ModoruTabu.Item2, ModSettingsTab.scrollBar.Inner.localPosition.z);
-                                    return;
-                                }
-                                button.selected = false;
-                                NowRoleTab = option.CustomRole;
-                                ModoruTabu = (option.Tab, ModSettingsTab.scrollBar.Inner.localPosition.y);
-
-                                menus[option.Tab].SetActive(false);
-                                crmenus[option.CustomRole].SetActive(true);
-                                var tabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab/CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
-                                CategoryHeaderEditRole[] tabsubtitle = tabtitle.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
-                                tabtitle.Title.DestroyTranslator();
-                                Color.RGBToHSV(UtilsRoleText.GetRoleColor(option.CustomRole, true), out var h, out var s, out var v);
-                                if (v < 0.6f)
-                                {
-                                    v = 0.6f;
-                                }
-                                var rolecolor = Color.HSVToRGB(h, s, v);
-                                tabtitle.Title.text = Utils.ColorString(rolecolor, GetString(option.CustomRole.ToString()));
-                                tabtitle.Title.color = Color.white;
-                                var type = option.CustomRole.GetCustomRoleTypes();
-                                Color color = ModColors.CrewMateBlue;
-
-                                switch (type)
-                                {
-                                    case CustomRoleTypes.Impostor: color = ModColors.ImpostorRed; break;
-                                    case CustomRoleTypes.Madmate: color = ModColors.MadMateOrenge; break;
-                                    case CustomRoleTypes.Neutral: color = ModColors.NeutralGray; break;
-                                    case CustomRoleTypes.Crewmate:
-                                        color = ModColors.CrewMateBlue;
-                                        if (option.CustomRole.IsAddOn()) color = ModColors.AddonsColor;
-                                        if (option.CustomRole.IsGhostRole()) color = ModColors.GhostRoleColor;
-                                        if (option.CustomRole.IsLovers()) color = UtilsRoleText.GetRoleColor(option.CustomRole);
-                                        break;
-                                }
-
-                                tabtitle.Background.color = color.ShadeColor(0.7f);
-
-                                ModSettingsTab.scrollBar.velocity = Vector2.zero;
-                                ModSettingsTab.scrollBar.Inner.localPosition = new Vector3(ModSettingsTab.scrollBar.Inner.localPosition.x, 0, ModSettingsTab.scrollBar.Inner.localPosition.z);
-                                ModSettingsTab.scrollBar.ScrollRelative(Vector2.zero);
-                                foreach (var sub in tabsubtitle)
-                                {
-                                    Object.Destroy(sub.gameObject);
-                                }
-                            }));
-
-                            rolebutton.Add(option.CustomRole, button);
-
-                            {
-                                var infobutton = Object.Instantiate(stringOption.MinusBtn, stringOption.transform);
-                                {
-                                    infobutton.gameObject.name = $"{option.Name}-InfoButton";
-                                    infobutton.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "?";
-
-                                    infobutton.OnClick = new();
-                                    infobutton.OnClick.AddListener((System.Action)(() =>
-                                    {
-                                        var oldinfo = Nowinfo;
-                                        Nowinfo = option.CustomRole;
-                                        if (HudManager.Instance.TaskPanel.open && oldinfo.IsCombinationRole() && Nowinfo.IsCombinationRole())
-                                        {
-                                            switch (oldinfo)
-                                            {
-                                                case CustomRoles.Assassin: if (Nowinfo is CustomRoles.Assassin) Nowinfo = CustomRoles.Merlin; break;
-                                                case CustomRoles.Merlin: if (Nowinfo is CustomRoles.Assassin) Nowinfo = CustomRoles.Assassin; break;
-                                                case CustomRoles.Driver: if (Nowinfo is CustomRoles.Driver) Nowinfo = CustomRoles.Braid; break;
-                                                case CustomRoles.Braid: if (Nowinfo is CustomRoles.Driver) Nowinfo = CustomRoles.Driver; break;
-                                                case CustomRoles.Vega: if (Nowinfo is CustomRoles.Vega) Nowinfo = CustomRoles.Altair; break;
-                                                case CustomRoles.Altair: if (Nowinfo is CustomRoles.Vega) Nowinfo = CustomRoles.Vega; break;
-                                                case CustomRoles.Fool: if (Nowinfo is CustomRoles.Nue) Nowinfo = CustomRoles.Nue; break;
-                                                case CustomRoles.Nue: if (Nowinfo is CustomRoles.Nue) Nowinfo = CustomRoles.Fool; break;
-                                            }
-                                            return;
-                                        }
-                                        if (HudManager.Instance.TaskPanel.open is false || Nowinfo == oldinfo)
-                                            HudManager.Instance.TaskPanel.ToggleOpen();
-                                    }));
-                                    infobutton.gameObject.transform.SetLocalX(-0.1f);
-                                    infobutton.gameObject.transform.SetLocalZ(-50);
-
-                                    roleInfobutton.Add(option.CustomRole, infobutton);
-                                }
-                            }
-                            {
-                                var Showoptionbutton = Object.Instantiate(stringOption.MinusBtn, stringOption.transform);
-                                {
-                                    Showoptionbutton.gameObject.name = $"{option.Name}-SetOption";
-                                    Showoptionbutton.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "";
-                                    Showoptionbutton.buttonSprite.sprite = ShowOptionSprite;
-
-                                    Showoptionbutton.OnClick = new();
-                                    Showoptionbutton.OnClick.AddListener((System.Action)(() =>
-                                    {
-                                        button.OnClick.Invoke();
-                                    }));
-                                    Showoptionbutton.gameObject.transform.SetLocalX(-0.6f);
-                                    Showoptionbutton.gameObject.transform.SetLocalZ(-50);
-                                }
-                            }
-                        }
-                        if ((option as ObjectOptionitem)?.ClickActionkey is not null)
-                        {
-                            stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
-                            stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
-                            stringOption.MinusBtn.OnClick = new();
-                            stringOption.MinusBtn.OnClick.AddListener((Action)(() =>
-                            {
-                                SetAction((option as ObjectOptionitem)?.ClickActionkey, tabtransfrom);
-                            }));
-                        }
-                        if (option.Tooltip.Invoke() is not "")
-                        {
-                            stringOption.LabelBackground.gameObject.AddComponent<PassiveButton>();
-                            stringOption.LabelBackground.gameObject.AddComponent<BoxCollider2D>().autoTiling = true;
-                            var passive = stringOption.LabelBackground.gameObject.GetComponent<PassiveButton>();
-                            passive.OnMouseOut = new();
-                            passive.OnMouseOver = new();
-                            passive.OnClick = new();
-                            passive.OnMouseOut.AddListener((Action)(() => ToolTip.Hide()));
-                            passive.OnMouseOver.AddListener((Action)(() => ToolTip.Show(passive, option.Tooltip.Invoke(), null)));
-                        }
-
-                        var transform = stringOption.ValueText.transform;
-                        var pos = transform.localPosition;
-                        transform.localPosition = new Vector3((pos.x + 0.7322f), pos.y, pos.z);
-                        stringOption.SetClickMask(optionsMenu.ButtonClickMask);
-                        option.OptionBehaviour = stringOption;
-                    }
+                    index = 0;
+                    yield return null;
                 }
-                option.OptionBehaviour.gameObject.active = true;
             }
 
             tabGenerated.Add(tab);
             Object.Destroy(template.gameObject);
+        }
+
+        static void CreateOption(OptionItem option, StringOption template, Sprite LabelBackgroundSprite, Sprite LabelBackgroundToolSprite, Sprite ShowOptionSprite, Transform tabtransfrom, Dictionary<TabGroup, GameObject> menus, Dictionary<CustomRoles, GameObject> crmenus)
+        {
+            if (option.OptionBehaviour == null)
+            {
+                var parentrole = option.ParentRole;
+                //タブの場合
+                if ((option as ObjectOptionitem)?.IsHedderObject is true)
+                {
+                    var optionsMenu = parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned ?
+                    crlist[parentrole] : list[option.Tab];
+                    var defotabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab");
+                    var tabtitle = Object.Instantiate(defotabtitle, optionsMenu.transform);
+                    var chm = tabtitle.transform.FindChild("CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
+                    chm.gameObject.SetActive(false);
+                    CategoryHeaderEditRole[] tabsubtitle = chm.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
+                    chm.Title.DestroyTranslator();
+                    chm.Title.text = $"<b>{option.GetName(false)}</b>";
+                    option.OptionHedder = chm;
+                    tabtitle.name = option.Name;
+                    tabtitle.transform.localPosition = new Vector3(-0.7789f, -0.15f, -10);
+
+                    if (parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned)
+                    {
+                        roleopts.Add(option);
+                    }
+
+                    return;
+                }
+                //役職設定の場合
+                if (parentrole is not CustomRoles.NotAssigned && option.CustomRole is CustomRoles.NotAssigned)
+                {
+                    var optionsMenu = crlist[parentrole];
+                    var stringOption = Object.Instantiate(template, optionsMenu.transform);
+                    stringOption.gameObject.SetActive(false);
+                    crOptions[parentrole].Add(stringOption);
+                    roleopts.Add(option);
+                    stringOption.TitleText.text = $"<b>{option.GetName()}</b>";
+                    stringOption.Value = stringOption.oldValue = option.CurrentValue;
+                    stringOption.ValueText.text = "読み込み中..";
+                    stringOption.name = option.Name;
+                    stringOption.LabelBackground.sprite = option.Tooltip.Invoke() == "" ? LabelBackgroundSprite : LabelBackgroundToolSprite;
+                    if (option.HideValue)
+                    {
+                        stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
+                        stringOption.MinusBtn.transform.localPosition = new Vector3(100, 100, 100);
+                    }
+                    // フィルターオプション、属性設定なら
+                    if (option is FilterOptionItem or AssignOptionItem)
+                    {
+                        stringOption.MinusBtn.OnClick = new();
+                        stringOption.MinusBtn.OnClick.AddListener((System.Action)(() =>
+                        {
+                            if (option is FilterOptionItem filterOptionItem) filterOptionItem.SetRoleValue(parentrole);
+                            if (option is AssignOptionItem assignoptionitem) assignoptionitem.SetRoleValue(new());
+                        }));
+                        stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<size=80%>←";
+                        stringOption.PlusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
+                        stringOption.PlusBtn.OnClick = new();
+                        stringOption.PlusBtn.OnClick.AddListener((System.Action)(() =>
+                        {
+                            CustomRoles[] notAssign = [];
+                            var (imp, mad, crew, neu, addon) = (true, true, true, true, true);
+                            if (option is FilterOptionItem filterOptionItem)
+                            {
+                                notAssign = filterOptionItem.NotAssin?.Invoke() ?? [];
+                                (imp, mad, crew, neu, addon) = filterOptionItem.roles;
+                                ShowFilter.NowOption = option;
+                                ShowFilter.CreateFilterOptionMenu(tabtransfrom, null, notAssign, (imp, mad, crew, neu, addon));
+                                return;
+                            }
+                            if (option is AssignOptionItem assignoptionitem)
+                            {
+                                notAssign = assignoptionitem.NotAssin?.Invoke() ?? [];
+                                (imp, mad, crew, neu, addon) = assignoptionitem.roles;
+
+                                ShowFilter.NowOption = option;
+                                ShowFilter.CreateFilterOptionMenu(tabtransfrom, assignoptionitem.RoleValues[AssignOptionItem.Getpresetid()], notAssign, (imp, mad, crew, neu, addon));
+                                return;
+                            }
+                        }));
+                    }
+                    if ((option as ObjectOptionitem)?.ClickActionkey is not null)
+                    {
+                        stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
+                        stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
+                        stringOption.MinusBtn.OnClick = new();
+                        stringOption.MinusBtn.OnClick.AddListener((Action)(() =>
+                        {
+                            SetAction((option as ObjectOptionitem)?.ClickActionkey, tabtransfrom);
+                        }));
+                    }
+                    if (option.Tooltip.Invoke() is not "")//一旦こういう実装にしているが、？マークをどこかに設置してでもいいかも?
+                    {
+                        stringOption.LabelBackground.gameObject.AddComponent<PassiveButton>();
+                        stringOption.LabelBackground.gameObject.AddComponent<BoxCollider2D>().autoTiling = true;
+                        var passive = stringOption.LabelBackground.gameObject.GetComponent<PassiveButton>();
+                        passive.OnMouseOut = new();
+                        passive.OnMouseOver = new();
+                        passive.OnClick = new();
+                        passive.OnMouseOut.AddListener((Action)(() => ToolTip.Hide()));
+                        passive.OnMouseOver.AddListener((Action)(() => ToolTip.Show(passive, option.Tooltip.Invoke(), null)));
+                    }
+
+                    var transform = stringOption.ValueText.transform;
+                    var pos = transform.localPosition;
+                    transform.localPosition = new Vector3(pos.x + 0.7322f, pos.y, pos.z);
+                    stringOption.SetClickMask(optionsMenu.ButtonClickMask);
+                    option.OptionBehaviour = stringOption;
+                }
+                else
+                {
+                    var optionsMenu = list[option.Tab];
+                    var stringOption = Object.Instantiate(template, optionsMenu.transform);
+                    stringOption.gameObject.SetActive(false);
+                    scOptions[option.Tab].Add(stringOption);
+                    stringOption.TitleText.text = $"<b>{option.GetName()}</b>";
+                    stringOption.Value = stringOption.oldValue = option.CurrentValue;
+                    stringOption.ValueText.text = "読み込み中..";
+                    stringOption.name = option.Name;
+
+                    stringOption.LabelBackground.sprite = option.Tooltip.Invoke() == "" ? LabelBackgroundSprite : LabelBackgroundToolSprite;
+
+                    if (option.IsHeader)
+                    {
+                        var marksprite = UtilsSprite.LoadSprite($"TownOfHost.Resources.TOHK.Label.{option.Name}.png");
+                        if (UtilsRoleInfo.GetRoleByInputName(GetString(option.Name), out var role, true) && role.IsVanilla())
+                        {
+                            var roleb = RoleManager.Instance.AllRoles.ToArray().Where(x => x.Role == role.GetRoleTypes()).FirstOrDefault();
+
+                            if (roleb is not null)
+                            {
+                                marksprite = roleb.RoleIconSolid;
+                            }
+                        }
+                        if (marksprite is not null)
+                        {
+                            var mark = Object.Instantiate(stringOption.LabelBackground, stringOption.transform);
+                            mark.sprite = marksprite;
+                            mark.transform.localPosition = new Vector3(0.53f, -0.062f, -10.1f);
+                            mark.transform.localScale = new Vector3(0.26f, 0.85f, 1);
+                        }
+                    }
+                    if (option.HideValue)
+                    {
+                        stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
+                        stringOption.MinusBtn.transform.localPosition = new Vector3(100, 100, 100);
+                    }
+                    // フィルターオプション、属性設定なら
+                    if (option is FilterOptionItem or AssignOptionItem)
+                    {
+                        stringOption.MinusBtn.OnClick = new();
+                        stringOption.MinusBtn.OnClick.AddListener((System.Action)(() =>
+                        {
+                            if (option is FilterOptionItem filterOptionItem) filterOptionItem.SetRoleValue(parentrole);
+                            if (option is AssignOptionItem assignoptionitem) assignoptionitem.SetRoleValue(new());
+                        }));
+                        stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<size=80%>←";
+                        stringOption.PlusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
+                        stringOption.PlusBtn.OnClick = new();
+                        stringOption.PlusBtn.OnClick.AddListener((System.Action)(() =>
+                        {
+                            CustomRoles[] notAssign = [];
+                            var (imp, mad, crew, neu, addon) = (true, true, true, true, true);
+                            if (option is FilterOptionItem filterOptionItem)
+                            {
+                                notAssign = filterOptionItem.NotAssin?.Invoke() ?? [];
+                                (imp, mad, crew, neu, addon) = filterOptionItem.roles;
+                            }
+                            if (option is AssignOptionItem assignoptionitem)
+                            {
+                                notAssign = assignoptionitem.NotAssin?.Invoke() ?? [];
+                                (imp, mad, crew, neu, addon) = assignoptionitem.roles;
+
+                                ShowFilter.NowOption = option;
+                                ShowFilter.CreateFilterOptionMenu(tabtransfrom, assignoptionitem.RoleValues[AssignOptionItem.Getpresetid()], notAssign, (imp, mad, crew, neu, addon));
+                                return;
+                            }
+                            ShowFilter.NowOption = option;
+                            ShowFilter.CreateFilterOptionMenu(tabtransfrom, null, notAssign, (imp, mad, crew, neu, addon));
+                        }));
+                    }
+                    if (option.CustomRole is not CustomRoles.NotAssigned and not CustomRoles.GM)
+                    {
+                        var button = Object.Instantiate(GameSettingMenu.Instance.GameSettingsButton, stringOption.transform);
+                        button.inactiveSprites.GetComponent<SpriteRenderer>().sprite =
+                        button.selectedSprites.GetComponent<SpriteRenderer>().sprite = null;
+
+                        button.OnClick = new();
+                        button.buttonText.DestroyTranslator();
+                        button.buttonText.text = " ";
+                        button.gameObject.name = $"{option.Name}OptionButton";
+                        button.transform.localPosition = new Vector3(-2.46f, 0.0446f, -2);
+                        button.transform.localScale = new Vector3(1.44f, 1.14f, 1f);
+                        button.activeSprites.GetComponent<SpriteRenderer>().sprite = option.Tooltip.Invoke() == "" ? LabelBackgroundSprite : LabelBackgroundToolSprite;
+                        button.activeSprites.GetComponent<SpriteRenderer>().color = UtilsRoleText.GetRoleColor(option.CustomRole).ShadeColor(0.2f).SetAlpha(0.35f);
+
+                        button.OnClick.AddListener((System.Action)(() =>
+                        {
+                            if (NowRoleTab is not CustomRoles.NotAssigned)
+                            {
+                                var atabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab/CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
+                                CategoryHeaderEditRole[] stabsubtitle = atabtitle.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
+                                atabtitle.Title.DestroyTranslator();
+                                atabtitle.Title.text = GetString("TabGroup." + ModoruTabu.Item1);
+
+                                atabtitle.Background.color = ModColors.Gray;
+                                atabtitle.Title.color = Color.white;
+                                NowRoleTab = CustomRoles.NotAssigned;
+                                menus[ModoruTabu.Item1].SetActive(true);
+                                crmenus[option.CustomRole].SetActive(false);
+                                foreach (var sub in stabsubtitle)
+                                {
+                                    Object.Destroy(sub.gameObject);
+                                }
+                                ModSettingsTab.scrollBar.velocity = Vector2.zero;
+                                ModSettingsTab.scrollBar.ScrollRelative(Vector2.zero);
+                                ModSettingsTab.scrollBar.Inner.localPosition = new Vector3(ModSettingsTab.scrollBar.Inner.localPosition.x, ModoruTabu.Item2, ModSettingsTab.scrollBar.Inner.localPosition.z);
+                                return;
+                            }
+                            var uncreatedOptions = OptionItem.AllOptions.Where(o => o.ParentRole == option.CustomRole).ToList();
+                            // まだ役職設定が生成されていなければ生成する
+                            if (uncreatedOptions.Count > 1)
+                            {
+                                var temp = GetTeamplate();
+                                foreach (var opt in uncreatedOptions)
+                                {
+                                    if (opt.ParentRole != option.CustomRole) continue;
+                                    CreateOption(opt, temp, LabelBackgroundSprite, LabelBackgroundToolSprite,
+                                                 ShowOptionSprite, tabtransfrom, menus, crmenus);
+                                }
+                                Object.Destroy(temp.gameObject);
+                            }
+
+                            button.selected = false;
+                            NowRoleTab = option.CustomRole;
+                            ModoruTabu = (option.Tab, ModSettingsTab.scrollBar.Inner.localPosition.y);
+
+                            menus[option.Tab].SetActive(false);
+                            crmenus[option.CustomRole].SetActive(true);
+                            var tabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab/CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
+                            CategoryHeaderEditRole[] tabsubtitle = tabtitle.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
+                            tabtitle.Title.DestroyTranslator();
+                            Color.RGBToHSV(UtilsRoleText.GetRoleColor(option.CustomRole, true), out var h, out var s, out var v);
+                            if (v < 0.6f)
+                            {
+                                v = 0.6f;
+                            }
+                            var rolecolor = Color.HSVToRGB(h, s, v);
+                            tabtitle.Title.text = Utils.ColorString(rolecolor, GetString(option.CustomRole.ToString()));
+                            tabtitle.Title.color = Color.white;
+                            var type = option.CustomRole.GetCustomRoleTypes();
+                            Color color = ModColors.CrewMateBlue;
+
+                            switch (type)
+                            {
+                                case CustomRoleTypes.Impostor: color = ModColors.ImpostorRed; break;
+                                case CustomRoleTypes.Madmate: color = ModColors.MadMateOrenge; break;
+                                case CustomRoleTypes.Neutral: color = ModColors.NeutralGray; break;
+                                case CustomRoleTypes.Crewmate:
+                                    color = ModColors.CrewMateBlue;
+                                    if (option.CustomRole.IsAddOn()) color = ModColors.AddonsColor;
+                                    if (option.CustomRole.IsGhostRole()) color = ModColors.GhostRoleColor;
+                                    if (option.CustomRole.IsLovers()) color = UtilsRoleText.GetRoleColor(option.CustomRole);
+                                    break;
+                            }
+
+                            tabtitle.Background.color = color.ShadeColor(0.7f);
+
+                            ModSettingsTab.scrollBar.velocity = Vector2.zero;
+                            ModSettingsTab.scrollBar.Inner.localPosition = new Vector3(ModSettingsTab.scrollBar.Inner.localPosition.x, 0, ModSettingsTab.scrollBar.Inner.localPosition.z);
+                            ModSettingsTab.scrollBar.ScrollRelative(Vector2.zero);
+                            foreach (var sub in tabsubtitle)
+                            {
+                                Object.Destroy(sub.gameObject);
+                            }
+                        }));
+
+                        rolebutton.Add(option.CustomRole, button);
+
+                        {
+                            var infobutton = Object.Instantiate(stringOption.MinusBtn, stringOption.transform);
+                            {
+                                infobutton.gameObject.name = $"{option.Name}-InfoButton";
+                                infobutton.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "?";
+
+                                infobutton.OnClick = new();
+                                infobutton.OnClick.AddListener((System.Action)(() =>
+                                {
+                                    var oldinfo = Nowinfo;
+                                    Nowinfo = option.CustomRole;
+                                    if (HudManager.Instance.TaskPanel.open && oldinfo.IsCombinationRole() && Nowinfo.IsCombinationRole())
+                                    {
+                                        switch (oldinfo)
+                                        {
+                                            case CustomRoles.Assassin: if (Nowinfo is CustomRoles.Assassin) Nowinfo = CustomRoles.Merlin; break;
+                                            case CustomRoles.Merlin: if (Nowinfo is CustomRoles.Assassin) Nowinfo = CustomRoles.Assassin; break;
+                                            case CustomRoles.Driver: if (Nowinfo is CustomRoles.Driver) Nowinfo = CustomRoles.Braid; break;
+                                            case CustomRoles.Braid: if (Nowinfo is CustomRoles.Driver) Nowinfo = CustomRoles.Driver; break;
+                                            case CustomRoles.Vega: if (Nowinfo is CustomRoles.Vega) Nowinfo = CustomRoles.Altair; break;
+                                            case CustomRoles.Altair: if (Nowinfo is CustomRoles.Vega) Nowinfo = CustomRoles.Vega; break;
+                                            case CustomRoles.Fool: if (Nowinfo is CustomRoles.Nue) Nowinfo = CustomRoles.Nue; break;
+                                            case CustomRoles.Nue: if (Nowinfo is CustomRoles.Nue) Nowinfo = CustomRoles.Fool; break;
+                                        }
+                                        return;
+                                    }
+                                    if (HudManager.Instance.TaskPanel.open is false || Nowinfo == oldinfo)
+                                        HudManager.Instance.TaskPanel.ToggleOpen();
+                                }));
+                                infobutton.gameObject.transform.SetLocalX(-0.1f);
+                                infobutton.gameObject.transform.SetLocalZ(-50);
+
+                                roleInfobutton.Add(option.CustomRole, infobutton);
+                            }
+                        }
+                        {
+                            var Showoptionbutton = Object.Instantiate(stringOption.MinusBtn, stringOption.transform);
+                            {
+                                Showoptionbutton.gameObject.name = $"{option.Name}-SetOption";
+                                Showoptionbutton.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "";
+                                Showoptionbutton.buttonSprite.sprite = ShowOptionSprite;
+
+                                Showoptionbutton.OnClick = new();
+                                Showoptionbutton.OnClick.AddListener((System.Action)(() =>
+                                {
+                                    button.OnClick.Invoke();
+                                }));
+                                Showoptionbutton.gameObject.transform.SetLocalX(-0.6f);
+                                Showoptionbutton.gameObject.transform.SetLocalZ(-50);
+                            }
+                        }
+                    }
+                    if ((option as ObjectOptionitem)?.ClickActionkey is not null)
+                    {
+                        stringOption.MinusBtn.transform.FindChild("Text_TMP").GetComponent<TMPro.TextMeshPro>().text = "<rotate=-20>ρ";
+                        stringOption.PlusBtn.transform.localPosition = new Vector3(100, 100, 100);
+                        stringOption.MinusBtn.OnClick = new();
+                        stringOption.MinusBtn.OnClick.AddListener((Action)(() =>
+                        {
+                            SetAction((option as ObjectOptionitem)?.ClickActionkey, tabtransfrom);
+                        }));
+                    }
+                    if (option.Tooltip.Invoke() is not "")
+                    {
+                        stringOption.LabelBackground.gameObject.AddComponent<PassiveButton>();
+                        stringOption.LabelBackground.gameObject.AddComponent<BoxCollider2D>().autoTiling = true;
+                        var passive = stringOption.LabelBackground.gameObject.GetComponent<PassiveButton>();
+                        passive.OnMouseOut = new();
+                        passive.OnMouseOver = new();
+                        passive.OnClick = new();
+                        passive.OnMouseOut.AddListener((Action)(() => ToolTip.Hide()));
+                        passive.OnMouseOver.AddListener((Action)(() => ToolTip.Show(passive, option.Tooltip.Invoke(), null)));
+                    }
+
+                    var transform = stringOption.ValueText.transform;
+                    var pos = transform.localPosition;
+                    transform.localPosition = new Vector3((pos.x + 0.7322f), pos.y, pos.z);
+                    stringOption.SetClickMask(optionsMenu.ButtonClickMask);
+                    option.OptionBehaviour = stringOption;
+                }
+            }
         }
 
         public static StringOption GetTeamplate()
@@ -961,7 +1006,9 @@ namespace TownOfHost
             var valueTMP = template.ValueText.transform;
             {
                 pos = valueTMP.localPosition;
-                valueTMP.localPosition = new Vector3((pos.x + 2.5f), pos.y, pos.z);
+                // これを無効化しないと生成50個目以降のオプションのValueTextの位置がおかしくなってしまうのでコメントアウト。
+                // なお、コメントアウトしても動作への影響は無さそうだった。
+                //valueTMP.localPosition = new Vector3(pos.x + 2.5f, pos.y, pos.z);
                 scale = valueTMP.localScale;
                 valueTMP.localScale = new Vector3(scale.x, scale.y, scale.z);
             }
