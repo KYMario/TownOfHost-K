@@ -437,15 +437,25 @@ namespace TownOfHost
                                 tabButtons[tabIndex].OnClick.Invoke();
                             }
 
-                            _ = new LateTask(() =>
+                            __instance.StartCoroutine(ScrollCoroutine().WrapToIl2Cpp());
+                            System.Collections.IEnumerator ScrollCoroutine()
                             {
-                                if (!(ModSettingsTab?.gameObject?.active ?? false)) return;
+                                // オプションが生成されるまで待つ。
+                                // ただし、2秒経ったらあきらめる。
+                                var waitTime = 0f;
+                                while (opt.OptionBehaviour == null && waitTime < 2f)
+                                {
+                                    waitTime += Time.fixedDeltaTime;
+                                    yield return null;
+                                }
+                                if (opt.OptionBehaviour == null || !opt.OptionBehaviour.gameObject.activeInHierarchy) yield break;
+                                if (!(ModSettingsTab?.gameObject?.active ?? false)) yield break;
                                 ModSettingsTab.scrollBar.velocity = Vector2.zero;
                                 var relativePosition = ModSettingsTab.scrollBar.transform.InverseTransformPoint(opt.OptionBehaviour.transform.FindChild("Title Text").transform.position);// Scrollerのローカル空間における座標に変換
                                 var scrollAmount = 1 - relativePosition.y;
                                 ModSettingsTab.scrollBar.Inner.localPosition = ModSettingsTab.scrollBar.Inner.localPosition + Vector3.up * scrollAmount;  // 強制スクロール
                                 ModSettingsTab.scrollBar.ScrollRelative(Vector2.zero);
-                            }, 0.1f, "", true);
+                            }
                         }
                     });
                 }
