@@ -612,8 +612,8 @@ namespace TownOfHost
                     crlist[parentrole] : list[option.Tab];
                     var defotabtitle = ModSettingsTab.transform.FindChild("Scroller/SliderInner/ChancesTab");
                     var tabtitle = Object.Instantiate(defotabtitle, optionsMenu.transform);
-                    tabtitle.gameObject.SetActive(false);
                     var chm = tabtitle.transform.FindChild("CategoryHeaderMasked").GetComponent<CategoryHeaderMasked>();
+                    chm.gameObject.SetActive(false);
                     CategoryHeaderEditRole[] tabsubtitle = chm.transform.parent.GetComponentsInChildren<CategoryHeaderEditRole>();
                     chm.Title.DestroyTranslator();
                     chm.Title.text = $"<b>{option.GetName(false)}</b>";
