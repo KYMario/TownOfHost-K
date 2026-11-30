@@ -599,7 +599,7 @@ namespace TownOfHost
                     return;
                 }*/
             }
-            var sender = CustomRpcSender.Create("DChengeColor", SendOption.Reliable);
+            var sender = CustomRpcSender.Create("DChangeColor", SendOption.Reliable);
             sender.StartMessage(seer.GetClientId());
 
             sender.StartRpc(pc.NetId, RpcCalls.SetColor)

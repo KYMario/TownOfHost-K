@@ -24,7 +24,7 @@ namespace TownOfHost
         public static ToggleButtonBehaviour StreamHopeButton;
         private static ClientActionItem ViewPingDetails;
         private static ClientActionItem DebugChatopen;
-        private static ClientActionItem DebugSendAmout;
+        private static ClientActionItem DebugSendAmount;
         private static ClientActionItem DebugTours;
         private static ClientActionItem ShowDistance;
         private static ClientActionItem FpsLimitRemoval;
@@ -108,9 +108,9 @@ namespace TownOfHost
             {
                 DebugChatopen = ClientOptionItem.Create("DebugChatopen", Main.DebugChatopen, __instance);
             }
-            if (DebugSendAmout == null || DebugSendAmout.ToggleButton == null)
+            if (DebugSendAmount == null || DebugSendAmount.ToggleButton == null)
             {
-                DebugSendAmout = ClientOptionItem.Create("DebugSendAmout", Main.DebugSendAmout, __instance);
+                DebugSendAmount = ClientOptionItem.Create("DebugSendAmount", Main.DebugSendAmount, __instance);
             }
             if (ShowDistance == null || ShowDistance.ToggleButton == null)
             {

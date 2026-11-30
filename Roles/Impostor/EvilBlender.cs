@@ -33,7 +33,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
     {
         PlayerRooms = new();
         IsUsed = false;
-        UseingId = byte.MaxValue;
+        UsingId = byte.MaxValue;
         IsLeft = false;
         sendtimer = 0;
         limittimer = 0;
@@ -46,7 +46,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         flashtimer = 0;
         evilBlender = null;
     }
-    static byte UseingId;//誰かが仕様中か(全員/Id)
+    static byte UsingId;//誰かが仕様中か(全員/Id)
     bool IsUsed;//使用済みか否か(個人)
     static bool IsLeft; static EvilBlender evilBlender;//途中で落ちたか 
     float limittimer; float sendtimer; float flashtimer;
@@ -75,7 +75,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportreson reason)
     {
-        if (target == null && UseingId is not byte.MaxValue)
+        if (target == null && UsingId is not byte.MaxValue)
         {
             reason = DontReportreson.Other;
             return true;
@@ -84,17 +84,17 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
     }
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
-        if (UseingId is not byte.MaxValue)
+        if (UsingId is not byte.MaxValue)
         {
-            UseingId = byte.MaxValue;
+            UsingId = byte.MaxValue;
             PlayerCatch.AllPlayerControls.DoIf(pc => pc.IsModClient(), pc => SendPublicRpc(pc.PlayerId, 0, null));
         }
-        UseingId = byte.MaxValue;
+        UsingId = byte.MaxValue;
         PlayerRooms.Clear();
         limittimer = 0;
         IsLeft = false;
     }
-    public override bool OnSabotage(PlayerControl player, SystemTypes systemType) => UseingId is byte.MaxValue;
+    public override bool OnSabotage(PlayerControl player, SystemTypes systemType) => UsingId is byte.MaxValue;
     public override void AfterSabotage(SystemTypes systemType) => Player.RpcResetAbilityCooldown();
 
     void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
@@ -102,7 +102,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         AdjustKillCooldown = true;
         ResetCooldown = false;
 
-        if (UseingId is not byte.MaxValue)
+        if (UsingId is not byte.MaxValue)
         {
             return;
         }
@@ -127,7 +127,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         }
 
         // サボタージュ発生!!
-        UseingId = Player.PlayerId;
+        UsingId = Player.PlayerId;
         IsUsed = true;
         Main.IsActiveSabotage = true;
         Main.SabotageType = SystemTypes.Hallway;
@@ -170,7 +170,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
     }
     public static void OtherFixUpdates(PlayerControl player)
     {
-        if (UseingId == byte.MaxValue) return;
+        if (UsingId == byte.MaxValue) return;
         if (AmongUsClient.Instance.AmHost)
         {
             if (IsLeft && player.PlayerId == PlayerControl.LocalPlayer.PlayerId)
@@ -181,7 +181,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         }
         if (player.PlayerId == PlayerControl.LocalPlayer.PlayerId)
         {
-            if (UseingId.GetPlayerControl().GetRoleClass() is EvilBlender EvilBlender)
+            if (UsingId.GetPlayerControl().GetRoleClass() is EvilBlender EvilBlender)
             {
                 EvilBlender.limittimer += Time.fixedDeltaTime;
             }
@@ -189,7 +189,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
     }
     public override void OnLeftPlayer(PlayerControl player)
     {
-        if (player.PlayerId == Player.PlayerId && UseingId == player.PlayerId)
+        if (player.PlayerId == Player.PlayerId && UsingId == player.PlayerId)
         {
             IsLeft = true;
             evilBlender = this;
@@ -200,7 +200,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         if (AmongUsClient.Instance.AmHost is false) return;
 
         //自視点が使用中
-        if (UseingId != Player.PlayerId) return;
+        if (UsingId != Player.PlayerId) return;
 
         SabotageCheck();
     }
@@ -245,7 +245,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
         if (SabotageLimittime < limittimer)
         {
-            UseingId = byte.MaxValue;
+            UsingId = byte.MaxValue;
             PlayerRooms.Clear();
             limittimer = 0;
             IsLeft = false;
@@ -279,7 +279,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         if (seen != seer) return "";
         if (isForMeeting) return "";
 
-        if (UseingId == (Player?.PlayerId ?? 100))
+        if (UsingId == (Player?.PlayerId ?? 100))
         {
             if (PlayerRooms.TryGetValue(seer.PlayerId, out var room))
                 return string.Format(GetString("EvilBlender_SabotageLowerAlive"), (int)(SabotageLimittime - limittimer), GetString($"{room}"));
@@ -297,7 +297,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         switch (flug)
         {
             case 0:
-                writer.Write(UseingId);
+                writer.Write(UsingId);
                 break;
             case 1:
                 if (room.HasValue is false) return;
@@ -311,9 +311,9 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         switch (reader.ReadInt32())
         {
             case 0:
-                UseingId = reader.ReadByte();
-                if (UseingId == byte.MaxValue) break;
-                if (UseingId.GetPlayerControl()?.GetRoleClass() is EvilBlender EvilBlender)
+                UsingId = reader.ReadByte();
+                if (UsingId == byte.MaxValue) break;
+                if (UsingId.GetPlayerControl()?.GetRoleClass() is EvilBlender EvilBlender)
                 {
                     EvilBlender.limittimer = 0;
                 }
@@ -329,7 +329,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
     }
     void IKiller.OnMurderPlayerAsKiller(MurderInfo info)
     {
-        if (UseingId == Player.PlayerId) Achievements.RpcCompleteAchievement(Player.PlayerId, 0, achievements[1]);
+        if (UsingId == Player.PlayerId) Achievements.RpcCompleteAchievement(Player.PlayerId, 0, achievements[1]);
     }
     public override string GetAbilityButtonText()
     {

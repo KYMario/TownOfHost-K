@@ -20,7 +20,7 @@ namespace TownOfHost
         public (bool impostor, bool madmate, bool crewmate, bool neutral, bool addon) roles;
 
         // コンストラクタ
-        public AssignOptionItem(int id, string name, int defaultValue, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null)
+        public AssignOptionItem(int id, string name, int defaultValue, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassign = null)
         : base(id, name, defaultValue, tab, isSingleValue)
         {
             for (var i = 0; i < NumPresets; i++)
@@ -40,24 +40,24 @@ namespace TownOfHost
             {
                 Selection = Selections;
             }
-            NotAssin = notassing;
+            NotAssin = notassign;
             roles = (imp, mad, crew, neu, addon);
             Rule = (0, Selections.Count - 1, 1);
         }
         public static AssignOptionItem Create(
-            int id, string name, int defaultIndex, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, params CustomRoles[] notassing
+            int id, string name, int defaultIndex, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, params CustomRoles[] notassign
         )
         {
             return new AssignOptionItem(
-                id, name, defaultIndex, tab, isSingleValue, imp, mad, crew, neu, addon, () => notassing
+                id, name, defaultIndex, tab, isSingleValue, imp, mad, crew, neu, addon, () => notassign
             );
         }
         public static AssignOptionItem Create(
-            SimpleRoleInfo roleInfo, int idOffset, Enum name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, params CustomRoles[] notassing
+            SimpleRoleInfo roleInfo, int idOffset, Enum name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, params CustomRoles[] notassign
         )
         {
             var opt = new AssignOptionItem(
-                roleInfo.ConfigId + idOffset, name.ToString(), defaultIndex, roleInfo.Tab, isSingleValue, imp, mad, crew, neu, addon, () => notassing
+                roleInfo.ConfigId + idOffset, name.ToString(), defaultIndex, roleInfo.Tab, isSingleValue, imp, mad, crew, neu, addon, () => notassign
             );
             opt.SetParent(parent ?? roleInfo.RoleOption);
             opt.SetParentRole(roleInfo.RoleName);

@@ -115,7 +115,7 @@ public sealed class MadTeller : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         if (!Canuseability()) return true;
         if (Max > count && Is(voter) && Check() && (MeetingUsedcount < onemeetingmaximum || onemeetingmaximum == 0))
         {
-            if (Votemode == AbilityVoteMode.NomalVote)
+            if (Votemode == AbilityVoteMode.NormalVote)
             {
                 if (Player.PlayerId == votedForId || votedForId == SkipId) return true;
                 UseTellAbility(votedForId);

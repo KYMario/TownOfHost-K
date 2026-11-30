@@ -25,7 +25,7 @@ public sealed class Banker : RoleBase, IKiller, IAdditionalWinner
             introSound: () => GetIntroSound(RoleTypes.Tracker),
             Desc: () =>
             {
-                return string.Format(GetString("BankerDesc"), AddWinCoin.GetInt(), TaskAddCoin.GetInt(), KillAddCoin.GetInt(), ChengeCoin.GetInt(), TurnRemoveCoin.GetInt());
+                return string.Format(GetString("BankerDesc"), AddWinCoin.GetInt(), TaskAddCoin.GetInt(), KillAddCoin.GetInt(), ChangeCoin.GetInt(), TurnRemoveCoin.GetInt());
             }
         );
     public Banker(PlayerControl player)
@@ -45,7 +45,7 @@ public sealed class Banker : RoleBase, IKiller, IAdditionalWinner
     static OptionItem KillAddCoin;
     static OptionItem TaskAddCoin;
     static OptionItem AddWinCoin;
-    static OptionItem ChengeCoin;
+    static OptionItem ChangeCoin;
     static OptionItem TurnRemoveCoin;
     static OptionItem DieCanWin;
     static OptionItem DieRemoveCoin;
@@ -71,7 +71,7 @@ public sealed class Banker : RoleBase, IKiller, IAdditionalWinner
         FarstCoin = IntegerOptionItem.Create(RoleInfo, 9, Option.BankerFarstCoin, new(1, 100, 1), 5, false);
         TaskAddCoin = IntegerOptionItem.Create(RoleInfo, 10, Option.BankerTaskAddCoin, new(1, 100, 1), 5, false);
         KillAddCoin = IntegerOptionItem.Create(RoleInfo, 11, Option.BankerKillAddCoin, new(1, 100, 1), 15, false);
-        ChengeCoin = IntegerOptionItem.Create(RoleInfo, 12, Option.BankerChengeCoin, new(0, 100, 1), 5, false);
+        ChangeCoin = IntegerOptionItem.Create(RoleInfo, 12, Option.BankerChengeCoin, new(0, 100, 1), 5, false);
         TurnRemoveCoin = IntegerOptionItem.Create(RoleInfo, 13, Option.BankerTranRemoveCoin, new(0, 100, 1), 3, false);
         AddWinCoin = IntegerOptionItem.Create(RoleInfo, 14, Option.BankerWincoin, new(1, 100, 1), 60, false);
         DieCanWin = BooleanOptionItem.Create(RoleInfo, 15, Option.BankerDieCanWin, true, false);
@@ -143,7 +143,7 @@ public sealed class Banker : RoleBase, IKiller, IAdditionalWinner
     }
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        if (ChengeCoin.GetInt() <= HaveCoin)
+        if (ChangeCoin.GetInt() <= HaveCoin)
         {
             if (TaskMode && Utils.IsActive(SystemTypes.Comms)) return false;//Hostはタスクモード(エンジ)での切り替えできるからさせないようにする
 
@@ -156,14 +156,14 @@ public sealed class Banker : RoleBase, IKiller, IAdditionalWinner
                 }
                 TaskMode = !TaskMode;
             }
-            HaveCoin -= ChengeCoin.GetInt();
-            ac_coins.removecoin += ChengeCoin.GetInt();
+            HaveCoin -= ChangeCoin.GetInt();
+            ac_coins.removecoin += ChangeCoin.GetInt();
             SendRPC();
             _ = new LateTask(() =>
             {
                 Player.SetKillCooldown();
                 UtilsNotifyRoles.NotifyRoles(OnlyMeName: true, SpecifySeer: Player);
-            }, Main.LagTime, "Bankerchenge");
+            }, Main.LagTime, "Bankerchange");
         }
         return false;
     }

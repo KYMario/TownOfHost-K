@@ -52,7 +52,7 @@ namespace TownOfHost
             UtilsGameLog.LastLogSubRole = new Dictionary<byte, string>();
             UtilsGameLog.LastLogLoveRole = new Dictionary<byte, string>();
             Main.AllPlayerTask = new Dictionary<byte, List<uint>>();
-            GhostRoleAssingData.GhostAssingCount = new Dictionary<CustomRoles, int>();
+            GhostRoleAssignData.GhostAssignCount = new Dictionary<CustomRoles, int>();
 
             Main.HostKill = new();
             PlayerCatch.SKMadmateNowCount = 0;
@@ -65,7 +65,7 @@ namespace TownOfHost
 
             ReportDeadBodyPatch.CanReport = new();
             ReportDeadBodyPatch.IgnoreBodyids = new();
-            ReportDeadBodyPatch.ChengeMeetingInfo = new();
+            ReportDeadBodyPatch.ChangeMeetingInfo = new();
 
             Options.UsedButtonCount = 0;
             Main.RealOptionsData = new OptionBackupData(GameOptionsManager.Instance.CurrentGameOptions);
@@ -467,9 +467,9 @@ namespace TownOfHost
                 AddOnsAssignDataOnlyKiller.AssignAddOnsFromList();
                 AddOnsAssignDataTeamImp.AssignAddOnsFromList();
                 AddOnsAssignData.AssignAddOnsFromList();
-                Twins.AssingAndReset();
-                if (Amanojaku.AssingDay.GetInt() == 0) AmanojakuAssing.AssignAddOnsFromList();
-                Faction.AssingFaction();
+                Twins.AssignAndReset();
+                if (Amanojaku.AssignDay.GetInt() == 0) AmanojakuAssign.AssignAddOnsFromList();
+                Faction.AssignFaction();
 
                 foreach (var pair in PlayerState.AllPlayerStates)
                 {

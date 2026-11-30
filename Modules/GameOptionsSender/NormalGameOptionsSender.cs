@@ -25,7 +25,7 @@ namespace TownOfHost.Modules
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error($"{ex}", "NomalGameOptionsSender");
+                    Logger.Error($"{ex}", "NormalGameOptionsSender");
                     return false;
                 }
             }

@@ -8,23 +8,23 @@ namespace TownOfHost.Roles.Ghost
 {
     public class GuardianAngel
     {
-        static GhostRoleAssingData Data;
+        static GhostRoleAssignData Data;
         private static readonly int Id = 21500;
         public static List<byte> playerIdList = new();
         public static OptionItem CoolDown;
         public static OptionItem GuardTime;
         public static bool MeetingNotify;
         public static Dictionary<byte, (float timer, byte owner)> GuardianAngelGuarding = new();
-        static OptionItem AssingMadmate;
+        static OptionItem AssignMadmate;
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.GuardianAngel, fromtext: UtilsOption.GetFrom(From.AmongUs));
-            Data = GhostRoleAssingData.Create(Id + 1, CustomRoles.GuardianAngel, CustomRoleTypes.Crewmate);
+            Data = GhostRoleAssignData.Create(Id + 1, CustomRoles.GuardianAngel, CustomRoleTypes.Crewmate);
             CoolDown = FloatOptionItem.Create(Id + 2, "Cooldown", new(0f, 180f, 0.5f), 27.5f, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.GuardianAngel]).SetParentRole(CustomRoles.GuardianAngel);
             GuardTime = FloatOptionItem.Create(Id + 3, "GuardianAngelGuardTime", new(0.5f, 180, 0.5f), 5f, TabGroup.GhostRoles, false)
             .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.GuardianAngel]).SetParentRole(CustomRoles.GuardianAngel);
-            AssingMadmate = BooleanOptionItem.Create(Id + 4, "AssgingMadmate", false, TabGroup.GhostRoles, false)
+            AssignMadmate = BooleanOptionItem.Create(Id + 4, "AssgingMadmate", false, TabGroup.GhostRoles, false)
                                 .SetParent(CustomRoleSpawnChances[CustomRoles.GuardianAngel]).SetParentRole(CustomRoles.GuardianAngel);
         }
 
@@ -34,7 +34,7 @@ namespace TownOfHost.Roles.Ghost
             MeetingNotify = false;
             GuardianAngelGuarding.Clear();
             CustomRoleManager.OnFixedUpdateOthers.Add(FixUpdata);
-            Data.SubRoleType = AssingMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
+            Data.SubRoleType = AssignMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
         }
         public static void Add(byte playerId)
         {

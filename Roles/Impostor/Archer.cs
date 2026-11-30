@@ -35,28 +35,28 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
         Arrowtime = OptionArrowTime.GetInt() is 0 ? null : OptionArrowTime.GetInt();
         IsMyArrow = OptionMyArrow.GetBool();
         LostArrowtimer = OptionLostArrowtimer.GetFloat();
-        IsCanUseKill = OptionCanNomalKill.GetBool();
+        IsCanUseKill = OptionCanNormalKill.GetBool();
         IsFriendlyFire = OptionFriendlyFire.GetBool();
         ArrowSpeedValue = OptionArrowSpeed.GetValue() + 2;//0.25 * Value
 
         ArrowPosition = Vector2.zero;
         PlayerPosition = Vector2.zero;
         ArrowLastPos = Vector2.zero;
-        IsUseing = false;
+        IsUsing = false;
         IsSetting = false;
         timer = 0;
         Teleporttimer = 0;
         movevalue = 0;
     }
     Vector2 ArrowPosition; Vector2 ArrowLastPos; Vector2 PlayerPosition;
-    bool IsUseing; float timer; float Teleporttimer;
+    bool IsUsing; float timer; float Teleporttimer;
     bool IsSetting; float PlayerSpeed;
 
     static OptionItem OptionCoolDown; static float Cooldown;//クールダウン
     static OptionItem OptionLostArrowtimer; static float LostArrowtimer;//矢が止まるまでの時間
     static OptionItem OptionArrowTime; int? Arrowtime;//発射可能回数∞ならnull
     static OptionItem OptionMyArrow; static bool IsMyArrow;//自身が矢として飛ぶか
-    static OptionItem OptionCanNomalKill; static bool IsCanUseKill;//矢が残ってる時にキルが行えるか
+    static OptionItem OptionCanNormalKill; static bool IsCanUseKill;//矢が残ってる時にキルが行えるか
     static OptionItem OptionFriendlyFire; static bool IsFriendlyFire;
     static OptionItem OptionArrowSpeed; static int ArrowSpeedValue;//矢の速さ
 
@@ -72,7 +72,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
         OptionArrowTime = IntegerOptionItem.Create(RoleInfo, 11, OptionName.ArcherArrowTime, new(0, 99, 1), 3, false).SetZeroNotation(OptionZeroNotation.Infinity);
         OptionArrowSpeed = FloatOptionItem.Create(RoleInfo, 16, OptionName.ArcherArrowSpeed, new(0.5f, 10, 0.25f), 1f, false);
         OptionMyArrow = BooleanOptionItem.Create(RoleInfo, 12, OptionName.ArcherMyArrow, false, false);
-        OptionCanNomalKill = BooleanOptionItem.Create(RoleInfo, 14, OptionName.ArcherCanNomalKill, false, false);
+        OptionCanNormalKill = BooleanOptionItem.Create(RoleInfo, 14, OptionName.ArcherCanNomalKill, false, false);
         OptionFriendlyFire = BooleanOptionItem.Create(RoleInfo, 15, OptionName.SniperFriendlyFire, true, false);
     }
     public override void ApplyGameOptions(IGameOptions opt)
@@ -86,7 +86,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
         AdjustKillCooldown = true;
         ResetCooldown = true;
 
-        if (IsUseing || !Player.IsAlive()) return;
+        if (IsUsing || !Player.IsAlive()) return;
         if (IsSetting)
         {
             ResetCooldown = true;
@@ -104,7 +104,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
             }
             ArrowPosition *= -1;
             ArrowLastPos = PlayerPosition + new Vector2(0, 0.3f);
-            IsUseing = true;
+            IsUsing = true;
             SendRpc();
             if (IsMyArrow)
             {
@@ -130,7 +130,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
 
     public override void OnFixedUpdate(PlayerControl player)
     {
-        if (AmongUsClient.Instance.AmHost is false || (!IsUseing && !IsSetting) || !Player.IsAlive()) return;
+        if (AmongUsClient.Instance.AmHost is false || (!IsUsing && !IsSetting) || !Player.IsAlive()) return;
 
         if (IsSetting)
         {
@@ -152,7 +152,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
                 }
                 ArrowPosition *= -1;
                 ArrowLastPos = PlayerPosition;
-                IsUseing = true;
+                IsUsing = true;
                 SendRpc();
                 if (IsMyArrow)
                 {
@@ -164,7 +164,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
             }
             return;
         }
-        if (IsUseing)
+        if (IsUsing)
         {
             timer += Time.fixedDeltaTime;
             Teleporttimer += Time.fixedDeltaTime;
@@ -253,7 +253,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
     {
         ArrowPosition = Vector2.zero;
         PlayerPosition = Vector2.zero;
-        IsUseing = false;
+        IsUsing = false;
         IsSetting = false;
         timer = 0;
         Teleporttimer = 0;
@@ -266,14 +266,14 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
     void SendRpc()
     {
         using var sender = CreateSender();
-        sender.Writer.Write(IsUseing);
+        sender.Writer.Write(IsUsing);
         sender.Writer.Write(IsSetting);
         sender.Writer.Write(Arrowtime is null ? -1 : Arrowtime.Value);
     }
 
     public override void ReceiveRPC(MessageReader reader)
     {
-        IsUseing = reader.ReadBoolean();
+        IsUsing = reader.ReadBoolean();
         IsSetting = reader.ReadBoolean();
         var time = reader.ReadInt32();
         Arrowtime = time is -1 ? null : time;
@@ -286,7 +286,7 @@ public sealed class Archer : RoleBase, IImpostor, IUsePhantomButton
         seen ??= seer;
         if (!Player.IsAlive() || isForMeeting || Arrowtime is 0) return "";
 
-        if (IsUseing) return $"{(isForHud ? "" : "<size=60%>")}<#ff1919>{GetString("ArcherLower_ArrowActive")}";
+        if (IsUsing) return $"{(isForHud ? "" : "<size=60%>")}<#ff1919>{GetString("ArcherLower_ArrowActive")}";
         return $"{(isForHud ? "" : "<size=60%>")}<#ff1919>{(IsSetting ? GetString("ArcherLower_SetBow") : GetString("ArcherLower_Phantom"))}</color>";
     }
 

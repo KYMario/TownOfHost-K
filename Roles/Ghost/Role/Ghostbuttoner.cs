@@ -7,22 +7,22 @@ namespace TownOfHost.Roles.Ghost
 {
     public class Ghostbuttoner
     {
-        static GhostRoleAssingData Data;
+        static GhostRoleAssignData Data;
         private static readonly int Id = 16200;
         public static List<byte> playerIdList = new();
         public static OptionItem CoolDown;
         public static OptionItem Count;
-        static OptionItem AssingMadmate;
+        static OptionItem AssignMadmate;
         public static Dictionary<byte, int> count;
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.Ghostbuttoner);
-            Data = GhostRoleAssingData.Create(Id + 1, CustomRoles.Ghostbuttoner, CustomRoleTypes.Crewmate);
+            Data = GhostRoleAssignData.Create(Id + 1, CustomRoles.Ghostbuttoner, CustomRoleTypes.Crewmate);
             CoolDown = FloatOptionItem.Create(Id + 2, "Cooldown", new(0f, 180f, 0.5f), 25f, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.Ghostbuttoner]).SetParentRole(CustomRoles.Ghostbuttoner);
             Count = IntegerOptionItem.Create(Id + 3, "GhostButtonerCount", new(1, 9, 1), 1, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Times).SetParent(CustomRoleSpawnChances[CustomRoles.Ghostbuttoner]).SetParentRole(CustomRoles.Ghostbuttoner);
-            AssingMadmate = BooleanOptionItem.Create(Id + 4, "AssgingMadmate", false, TabGroup.GhostRoles, false)
+            AssignMadmate = BooleanOptionItem.Create(Id + 4, "AssgingMadmate", false, TabGroup.GhostRoles, false)
                                 .SetParent(CustomRoleSpawnChances[CustomRoles.Ghostbuttoner]).SetParentRole(CustomRoles.Ghostbuttoner);
         }
         public static void Init()
@@ -31,7 +31,7 @@ namespace TownOfHost.Roles.Ghost
             count = new Dictionary<byte, int>();
             CustomRoleManager.MarkOthers.Add(OtherMark);
             SubRoleRPCSender.AddHandler(CustomRoles.Ghostbuttoner, ReceiveRPC);
-            Data.SubRoleType = AssingMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
+            Data.SubRoleType = AssignMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
         }
         public static void Add(byte playerId)
         {

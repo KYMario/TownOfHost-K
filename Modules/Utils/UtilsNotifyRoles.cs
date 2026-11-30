@@ -23,7 +23,7 @@ namespace TownOfHost
 {
     public static class UtilsNotifyRoles
     {
-        public const int chengepake = 600;
+        public const int changepake = 600;
         private static StringBuilder SelfMark = new(20);
         private static StringBuilder SelfSuffix = new(20);
         private static StringBuilder TargetMark = new(20);
@@ -402,7 +402,7 @@ namespace TownOfHost
                                 .Write(true)
                                 .EndRpc();
                                 sendedcount++;
-                                if (sender.stream.Length > chengepake || sendedcount > AmongUsClient.Instance.GetMaxMessagePackingLimit() * 0.8f)
+                                if (sender.stream.Length > changepake || sendedcount > AmongUsClient.Instance.GetMaxMessagePackingLimit() * 0.8f)
                                 {
                                     sendedcount = 0;
                                     sender.EndMessage();
@@ -591,7 +591,7 @@ namespace TownOfHost
                             var team = role.GetCustomRoleTypes();
                             if (Options.CanSeeTimeLimit.GetBool() && DisableDevice.optTimeLimitDevices)
                             {
-                                var info = "<size=60%>" + DisableDevice.GetAddminTimer() + "</color>　" + DisableDevice.GetCamTimr() + "</color>　" + DisableDevice.GetVitalTimer() + "</color></size>";
+                                var info = "<size=60%>" + DisableDevice.GetAdminTimer() + "</color>　" + DisableDevice.GetCamTimr() + "</color>　" + DisableDevice.GetVitalTimer() + "</color></size>";
                                 if ((team == CustomRoleTypes.Impostor && Options.CanseeImpTimeLimit.GetBool()) || (team == CustomRoleTypes.Crewmate && Options.CanseeCrewTimeLimit.GetBool())
                                 || (team == CustomRoleTypes.Neutral && Options.CanseeNeuTimeLimit.GetBool()) || (team == CustomRoleTypes.Madmate && Options.CanseeMadTimeLimit.GetBool()) || !seerisAlive)
                                     if (info != "")
@@ -795,7 +795,7 @@ namespace TownOfHost
                                     var team = role.GetCustomRoleTypes();
                                     if (Options.CanSeeTimeLimit.GetBool() && DisableDevice.optTimeLimitDevices)
                                     {
-                                        var info = "<size=60%>" + DisableDevice.GetAddminTimer() + "</color>　" + DisableDevice.GetCamTimr() + "</color>　" + DisableDevice.GetVitalTimer() + "</color></size>";
+                                        var info = "<size=60%>" + DisableDevice.GetAdminTimer() + "</color>　" + DisableDevice.GetCamTimr() + "</color>　" + DisableDevice.GetVitalTimer() + "</color></size>";
                                         if ((team == CustomRoleTypes.Impostor && Options.CanseeImpTimeLimit.GetBool()) || (team == CustomRoleTypes.Crewmate && Options.CanseeCrewTimeLimit.GetBool())
                                         || (team == CustomRoleTypes.Neutral && Options.CanseeNeuTimeLimit.GetBool()) || (team == CustomRoleTypes.Madmate && Options.CanseeMadTimeLimit.GetBool()) || !seerisAlive)
                                             if (info != "")
@@ -821,7 +821,7 @@ namespace TownOfHost
                             .Write(TargetName)
                             .Write(true)
                             .EndRpc();
-                            if (sender.stream.Length > chengepake)
+                            if (sender.stream.Length > changepake)
                             {
                                 sender.EndMessage();
                                 sender.SendMessage();

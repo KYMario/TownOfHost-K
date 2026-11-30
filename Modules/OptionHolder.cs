@@ -51,7 +51,7 @@ namespace TownOfHost
             Main.UseYomiage.Value = false;
 #if RELEASE
             Main.ViewPingDetails.Value = false;
-            Main.DebugSendAmout.Value = false;
+            Main.DebugSendAmount.Value = false;
             Main.DebugTours.Value = false;
             Main.ShowDistance.Value = false;
             Main.DebugChatopen.Value  =false;
@@ -497,8 +497,8 @@ namespace TownOfHost
         public static OptionItem FirstTurnMeetingCantability;
         public static OptionItem FixFirstKillCooldown;
         public static OptionItem CanseeVoteresult;
-        public static OptionItem CommnTaskResetAssing;
-        public static OptionItem OutroCrewWinreasonchenge;
+        public static OptionItem CommnTaskResetAssign;
+        public static OptionItem OutroCrewWinreasonchange;
         public static OptionItem TeamHideChat;
         public static OptionItem ImpostorHideChat;
         public static OptionItem LoversHideChat;
@@ -1103,13 +1103,13 @@ namespace TownOfHost
             FixFirstKillCooldown = BooleanOptionItem.Create(111003, "FixFirstKillCooldown", false, TabGroup.MainSettings, false)
                 .SetColorcode("#fa7373")
                 .SetParent(ConvenientOptions);
-            CommnTaskResetAssing = BooleanOptionItem.Create(111004, "CommnTaskResetAssing", false, TabGroup.MainSettings, false)
+            CommnTaskResetAssign = BooleanOptionItem.Create(111004, "CommnTaskResetAssing", false, TabGroup.MainSettings, false)
                 .SetColor(Color.yellow)
                 .SetParent(ConvenientOptions);
             CanseeVoteresult = BooleanOptionItem.Create(111005, "CanseeVoteresult", false, TabGroup.MainSettings, false)
                 .SetColorcode("#64ff0a")
                 .SetParent(ConvenientOptions);
-            OutroCrewWinreasonchenge = BooleanOptionItem.Create(111006, "OutroCrewWinreasonchenge", true, TabGroup.MainSettings, false)
+            OutroCrewWinreasonchange = BooleanOptionItem.Create(111006, "OutroCrewWinreasonchenge", true, TabGroup.MainSettings, false)
                 .SetColorcode("#66ffff")
                 .SetParent(ConvenientOptions);
 

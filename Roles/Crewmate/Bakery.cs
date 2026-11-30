@@ -30,11 +30,11 @@ public sealed class Bakery : RoleBase
     {
         RareRoute = false;
         RouteNumber = 0;
-        IsOnlyNomalMessage = false;
+        IsOnlyNormalMessage = false;
     }
     bool RareRoute;
     int RouteNumber;
-    static bool IsOnlyNomalMessage;
+    static bool IsOnlyNormalMessage;
     public override void Add()
     {
         var bakerycount = 0;
@@ -43,11 +43,11 @@ public sealed class Bakery : RoleBase
             if (pc.GetCustomRole() is CustomRoles.Bakery) bakerycount++;
             if (pc.GetCustomRole() is CustomRoles.AllArounder && AllArounder.RandomBakery.GetBool())
             {
-                IsOnlyNomalMessage = true;
+                IsOnlyNormalMessage = true;
                 break;
             }
         }
-        if (bakerycount > 1) IsOnlyNomalMessage = true;
+        if (bakerycount > 1) IsOnlyNormalMessage = true;
     }
     public override string MeetingAddMessage()
     {
@@ -61,7 +61,7 @@ public sealed class Bakery : RoleBase
     }
     string BakeryMeg()
     {
-        if (IsOnlyNomalMessage)
+        if (IsOnlyNormalMessage)
             return GetString("Message.Bakery");
         int rect = IRandom.Instance.Next(1, 101);
         int dore = IRandom.Instance.Next(1, 101);

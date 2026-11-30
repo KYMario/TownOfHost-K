@@ -18,14 +18,14 @@ class Twins
         SubRoleRPCSender.AddHandler(CustomRoles.Twins, ReceiveRPC);
     }
 
-    public static void AssingAndReset()
+    public static void AssignAndReset()
     {
         TwinsList = new();
         DieTwinsList = new();
         var Sets = CustomRoles.Twins.GetRealCount();
 
         if (Sets <= 0) return;
-        List<PlayerControl> AssingPlayers = new();
+        List<PlayerControl> AssignPlayers = new();
 
         foreach (var pc in PlayerCatch.AllPlayerControls)
         {
@@ -33,25 +33,25 @@ class Twins
             if (role is CustomRoles.GM or CustomRoles.BakeCat || role.IsImpostor()) continue;
             if (pc.IsNeutralKiller()) continue;
 
-            if (role.IsNeutral() && !OptionCanAssingCantKillNeutral.GetBool()) continue;
-            if (role.IsMadmate() && !OptionCanAssingMadmate.GetBool()) continue;
+            if (role.IsNeutral() && !OptionCanAssignCantKillNeutral.GetBool()) continue;
+            if (role.IsMadmate() && !OptionCanAssignMadmate.GetBool()) continue;
 
-            AssingPlayers.Add(pc);
+            AssignPlayers.Add(pc);
         }
 
-        if (AssingPlayers.Count < 2) return;
+        if (AssignPlayers.Count < 2) return;
 
         for (var i = 0; i < Sets; i++)
         {
-            if (AssingPlayers.Count < 2) break;
+            if (AssignPlayers.Count < 2) break;
 
-            var list = AssingPlayers.OrderBy(x => Guid.NewGuid()).ToArray();
+            var list = AssignPlayers.OrderBy(x => Guid.NewGuid()).ToArray();
             var pc = list[IRandom.Instance.Next(list.Count())];
-            AssingPlayers.Remove(pc);
+            AssignPlayers.Remove(pc);
 
-            var list2 = AssingPlayers.OrderBy(x => Guid.NewGuid()).ToArray();
+            var list2 = AssignPlayers.OrderBy(x => Guid.NewGuid()).ToArray();
             var pc2 = list2[IRandom.Instance.Next(list2.Count())];
-            AssingPlayers.Remove(pc2);
+            AssignPlayers.Remove(pc2);
 
             if (pc is null || pc2 is null) break;
 
@@ -67,16 +67,16 @@ class Twins
     }
 
     #region  Options
-    public static OptionItem OptionCanAssingMadmate;
-    public static OptionItem OptionCanAssingCantKillNeutral;
+    public static OptionItem OptionCanAssignMadmate;
+    public static OptionItem OptionCanAssignCantKillNeutral;
     public static OptionItem OptionTwinsDiefollow;
     public static OptionItem OptionTwinsAddWin;
     public static void SetUpTwinsOptions()
     {
         SetupRoleOptions(19200, TabGroup.Combinations, CustomRoles.Twins, new(1, 7, 1));
-        OptionCanAssingMadmate = BooleanOptionItem.Create(76110, "CanAssingMadmate", false, TabGroup.Combinations, false)
+        OptionCanAssignMadmate = BooleanOptionItem.Create(76110, "CanAssingMadmate", false, TabGroup.Combinations, false)
             .SetSubRoleOptionItem(CustomRoles.Twins);
-        OptionCanAssingCantKillNeutral = BooleanOptionItem.Create(76111, "CanAssingCantKillNeutral", false, TabGroup.Combinations, false)
+        OptionCanAssignCantKillNeutral = BooleanOptionItem.Create(76111, "CanAssingCantKillNeutral", false, TabGroup.Combinations, false)
             .SetSubRoleOptionItem(CustomRoles.Twins);
         ObjectOptionitem.Create(76123, "AddonOption", true, "", TabGroup.Combinations).SetOptionName(() => "Role Option").SetSubRoleOptionItem(CustomRoles.Twins);
         OptionTwinsDiefollow = BooleanOptionItem.Create(76121, "TwinsDiefollow", false, TabGroup.Combinations, false)

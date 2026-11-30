@@ -127,7 +127,7 @@ public static class Blacklist
             if (PlayerControl.LocalPlayer.GetClientId() == clientData.Id)
             {
                 AmongUsClient.Instance.ExitGame(DisconnectReasons.Custom);
-                if (Main.UseingJapanese)
+                if (Main.UsingJapanese)
                     AmongUsClient.Instance.LastCustomDisconnect = "<size=0%>MOD</size><size=0%>NoFriend</size>" + "<size=180%>データがダウンロードされていません</size>\n\nネットワーク環境を見直してください。\n再起動をしてデータをダウンロードしてください。";
                 else AmongUsClient.Instance.LastCustomDisconnect = "<size=0%>MOD</size><size=0%>NoFriend</size>" + "<size=180%>No data has been downloaded.</size>\n\nPlease review your network environment. \nRestart the system and download the data.";
             }
@@ -137,7 +137,7 @@ public static class Blacklist
             if (PlayerControl.LocalPlayer.GetClientId() == clientData.Id)
             {
                 AmongUsClient.Instance.ExitGame(DisconnectReasons.Custom);
-                if (Main.UseingJapanese)
+                if (Main.UsingJapanese)
                     AmongUsClient.Instance.LastCustomDisconnect = "<size=0%>MOD</size><size=0%>NoFriend</size>" + "<size=225%>フレンドコードがありません</size>\n\nおうちのひとにみせてください。\n\n【保護者の方へ】\nフレンドコードが設定されていないため、\nこのMODをプレイできません。\nフレンド機能を有効にしてください。\nフレンド機能を有効にする：<link=\"https://parents.innersloth.com/ja/login\">https://parents.innersloth.com/ja/login</link>";
                 else
                     AmongUsClient.Instance.LastCustomDisconnect = "<size=0%>MOD</size><size=0%>NoFriend</size>" + "<size=225%>No friend code</size>\n\nPlease show it to your family.\n\n【For Parents】\nYou cannot play this mod because you do not have a friend code set up.。\nPlease enable the friend function.\nEnable the friend function:<link=\"https://parents.innersloth.com/ja/login\">https://parents.innersloth.com/ja/login</link>";
@@ -160,7 +160,7 @@ public static class Blacklist
             if (PlayerControl.LocalPlayer.GetClientId() == clientData.Id)
             {
                 AmongUsClient.Instance.ExitGame(DisconnectReasons.Custom);
-                AmongUsClient.Instance.LastCustomDisconnect = Main.UseingJapanese ? "<size=0%>MOD</size>" + player.ReasonTitle + "\n\nMODからこのアカウントのゲームプレイに制限をかけています。\nBANコード：" + player.ReasonCode.ToString() + "\n理由：" + player.ReasonDescription + "\n期間：" + (!player.EndBanTime.HasValue ? "永久" : (player.EndBanTime.Value.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss") + "まで"))
+                AmongUsClient.Instance.LastCustomDisconnect = Main.UsingJapanese ? "<size=0%>MOD</size>" + player.ReasonTitle + "\n\nMODからこのアカウントのゲームプレイに制限をかけています。\nBANコード：" + player.ReasonCode.ToString() + "\n理由：" + player.ReasonDescription + "\n期間：" + (!player.EndBanTime.HasValue ? "永久" : (player.EndBanTime.Value.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss") + "まで"))
                 : "<size=0%>MOD</size>" + player.ReasonTitle + "\n\nThis account's gameplay is restricted by a MOD.\nBAN code:" + player.ReasonCode.ToString() + "\nReason：" + player.ReasonDescription + "\nPeriod：" + (!player.EndBanTime.HasValue ? "Permanent" : player.EndBanTime.Value.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss"));
             }
             else

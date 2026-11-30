@@ -7,9 +7,9 @@ using TownOfHost.Roles.Core;
 
 namespace TownOfHost;
 
-class CheckGetNomalAchievement
+class CheckGetNormalAchievement
 {
-    private static Dictionary<int, Achievement> achievements => NomalAchievement.achievements;
+    private static Dictionary<int, Achievement> achievements => NormalAchievement.achievements;
     private static Statistics statistics => Statistics.NowStatistics;
     private static byte playerid => PlayerControl.LocalPlayer?.PlayerId ?? byte.MaxValue;
 

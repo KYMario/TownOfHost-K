@@ -372,7 +372,7 @@ public static class CustomRoleManager
         attemptTarget.SetRealKiller(attemptKiller, true);
         killerstate.Is10secKillButton = false;
 
-        GhostRoleAssingData.AssignAddOnsFromList(true);
+        GhostRoleAssignData.AssignAddOnsFromList(true);
 
         PlayerCatch.CountAlivePlayers(true);
 
@@ -385,7 +385,7 @@ public static class CustomRoleManager
             appearanceKiller.ResetKillCooldown();
         UtilsOption.SyncAllSettings();
         UtilsNotifyRoles.NotifyRoles();
-        CheckGetNomalAchievement.OnMurderPlayer(info);
+        CheckGetNormalAchievement.OnMurderPlayer(info);
         //サブロールは表示めんどいしながいから省略★
         if (PlayerState.GetByPlayerId(appearanceTarget.PlayerId).DeathReason != CustomDeathReason.Guess && !GameStates.CalledMeeting)
         {
@@ -506,7 +506,7 @@ public static class CustomRoleManager
         {
             var roleClass = roleInfo.CreateInstance(player);
             roleClass.Add();
-            if (IsGame) roleClass.ChengeRoleAdd();
+            if (IsGame) roleClass.ChangeRoleAdd();
             if (roleClass is ISelfVoter selfVoter) selfVoter.AddSelfVoter(player);
             if (roleClass is IRoomTasker roomTasker) roomTasker.AddRoomTaker(player.PlayerId);
         }

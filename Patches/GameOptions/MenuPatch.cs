@@ -1003,7 +1003,7 @@ namespace TownOfHost
     }
 
     [HarmonyPatch(typeof(StringOption), nameof(StringOption.FixedUpdate))]
-    class PrisetNamechengePatch
+    class PrisetNamechangePatch
     {
         public static void Postfix(StringOption __instance)
         {

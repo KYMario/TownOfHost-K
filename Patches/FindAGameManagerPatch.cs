@@ -100,17 +100,17 @@ namespace TownOfHost
 
             var version = EnterCodeManagerPatch.CheckHostVersion(gameL);
 
-            var isUnknow = version == null;
-            var isMatchForkId = !isUnknow && version.forkId == Main.ForkId; //↓フォークIdとバージョンが一致するかどうか
-            var isMatchVersion = !isUnknow && EnterCodeManagerPatch.MatchVersions(version);
+            var isUnknown = version == null;
+            var isMatchForkId = !isUnknown && version.forkId == Main.ForkId; //↓フォークIdとバージョンが一致するかどうか
+            var isMatchVersion = !isUnknown && EnterCodeManagerPatch.MatchVersions(version);
 
-            var yOffset = isUnknow ? 0f : 0.696f; //バージョンを識別可能な部屋の場合はバニラタグを少し上にずらす
+            var yOffset = isUnknown ? 0f : 0.696f; //バージョンを識別可能な部屋の場合はバニラタグを少し上にずらす
             TagUI.transform.localPosition = new(0f, yOffset, 0f);
 
-            VersionText.gameObject.SetActive(!isUnknow);
-            ModSprite.gameObject.SetActive(!isUnknow);
+            VersionText.gameObject.SetActive(!isUnknown);
+            ModSprite.gameObject.SetActive(!isUnknown);
 
-            if (!isUnknow) //タグ
+            if (!isUnknown) //タグ
             {
                 var color = isMatchVersion ? 1f : 0.5f;
                 VersionText.text = $"{version.forkId} v{version.version}";
@@ -124,7 +124,7 @@ namespace TownOfHost
 
             string GetRoomInfo()
             {
-                if (isUnknow) return Translator.GetString("MM_Unknow");
+                if (isUnknown) return Translator.GetString("MM_Unknow");
                 if (!isMatchForkId) return Translator.GetString("MM_MismatchedForkId");
                 if (!isMatchVersion) return string.Format(Translator.GetString("Warning.MismatchedHostVersion"), version.version);
                 return string.Empty;

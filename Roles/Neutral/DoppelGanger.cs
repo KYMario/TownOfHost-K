@@ -168,20 +168,20 @@ public sealed class DoppelGanger : RoleBase, ILNKiller, ISchrodingerCatOwner, IA
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!player.IsAlive()) return;
-        var UseingShape = false;
+        var UsingShape = false;
         if (Afterkill)
         {
-            UseingShape = true;
+            UsingShape = true;
             Seconds += Time.fixedDeltaTime;
         }
         else
             if (Target != byte.MaxValue)
             {
-                UseingShape = true;
+                UsingShape = true;
                 Seconds += Time.fixedDeltaTime * shapecountup;
             }
 
-        if (UseingShape is false) return;
+        if (UsingShape is false) return;
 
         if (OptionAddWinCount.GetFloat() <= Seconds && !SecondsWin)
         {

@@ -11,7 +11,7 @@ namespace TownOfHost.Roles.AddOns.Common
     {
         private static readonly int Id = 19100;
         public static List<byte> playerIdList = new();
-        public static OptionItem AssingDay;
+        public static OptionItem AssignDay;
         public static OptionItem SurvivetoWin;
         public static OptionItem OptCanFixLightsOut;
         public static OptionItem OptCanFixComms;
@@ -19,8 +19,8 @@ namespace TownOfHost.Roles.AddOns.Common
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.Addons, CustomRoles.Amanojaku);
-            AmanojakuAssing.Create(Id + 10, CustomRoles.Amanojaku, true, true);
-            AssingDay = IntegerOptionItem.Create(Id + 20, "AmanojakuAssingDay", new(0, 99, 1), 4, TabGroup.Addons, false).SetSubRoleOptionItem(CustomRoles.Amanojaku).SetValueFormat(OptionFormat.day);
+            AmanojakuAssign.Create(Id + 10, CustomRoles.Amanojaku, true, true);
+            AssignDay = IntegerOptionItem.Create(Id + 20, "AmanojakuAssingDay", new(0, 99, 1), 4, TabGroup.Addons, false).SetSubRoleOptionItem(CustomRoles.Amanojaku).SetValueFormat(OptionFormat.day);
             ObjectOptionitem.Create(Id + 21, "AddonOption", true, "", TabGroup.Addons).SetOptionName(() => "Role Option").SetSubRoleOptionItem(CustomRoles.Amanojaku);
             SurvivetoWin = BooleanOptionItem.Create(Id + 22, "AmanojakuSurvivetoWin", true, TabGroup.Addons, false).SetSubRoleOptionItem(CustomRoles.Amanojaku);
             OptCanFixLightsOut = BooleanOptionItem.Create(Id + 23, "MadmateCanFixLightsOut", true, TabGroup.Addons, false).SetSubRoleOptionItem(CustomRoles.Amanojaku);
@@ -50,10 +50,10 @@ namespace TownOfHost.Roles.AddOns.Common
         {
             playerIdList.Add(playerId);
         }
-        public static void Assign()
+        public static void Assing()
         {
-            if (AssingDay.GetInt() == UtilsGameLog.day && AssingDay.GetInt() is not 0)
-                AmanojakuAssing.AssignAddOnsFromList();
+            if (AssignDay.GetInt() == UtilsGameLog.day && AssignDay.GetInt() is not 0)
+                AmanojakuAssign.AssignAddOnsFromList();
         }
 
         public static bool CheckWin(PlayerControl pc, GameOverReason reason)

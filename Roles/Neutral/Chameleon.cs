@@ -71,8 +71,8 @@ public sealed class Chameleon : RoleBase, IAdditionalWinner
     CustomRoles NowTeam;
     List<CustomRoles> TeamList = new();
     static void SetUpOptionItem() => RoleAddAddons.Create(RoleInfo, 20);
-    public override void StartGameTasks() => ChengeTeam();
-    void ChengeTeam()
+    public override void StartGameTasks() => ChangeTeam();
+    void ChangeTeam()
     {
         if (AmongUsClient.Instance.AmHost is false) return;
         var oldteam = NowTeam;
@@ -111,6 +111,6 @@ public sealed class Chameleon : RoleBase, IAdditionalWinner
         NowTeam = (CustomRoles)reader.ReadPackedInt32();
     }
     public override void OverrideTrueRoleName(ref UnityEngine.Color roleColor, ref string roleText) => roleText = Translator.GetString($"{NowTeam}").Color(UtilsRoleText.GetRoleColor(NowTeam)) + Translator.GetString("Chameleon");
-    public override void AfterMeetingTasks() => _ = new LateTask(() => { if (!GameStates.CalledMeeting) ChengeTeam(); }, 5f, "", true);
+    public override void AfterMeetingTasks() => _ = new LateTask(() => { if (!GameStates.CalledMeeting) ChangeTeam(); }, 5f, "", true);
     public bool CheckWin(ref CustomRoles winnerRole) => ((CustomRoles)CustomWinnerHolder.WinnerTeam == NowTeam) || CustomWinnerHolder.AdditionalWinnerRoles.Contains(NowTeam);
 }

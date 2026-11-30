@@ -42,7 +42,7 @@ public sealed class Eraser : RoleBase, IImpostor, IUsePhantomButton
         UseCount = 0;
         EraseTargets.Clear();
         EraseMarkTargets.Clear();
-        TryedEraseds.Clear();
+        TryedErased.Clear();
         Erasedtargets.Clear();
     }
     static OptionItem OptionKillCoolDown; static float KillCooldown;
@@ -59,7 +59,7 @@ public sealed class Eraser : RoleBase, IImpostor, IUsePhantomButton
     int UseCount;//使用回数
     List<byte> EraseTargets = new();//消す用。
     List<byte> EraseMarkTargets = new();//消す予定の人のマーク
-    List<byte> TryedEraseds = new();//消したと思ってる人のマーク
+    List<byte> TryedErased = new();//消したと思ってる人のマーク
     public static List<byte> Erasedtargets = new();
 
     static List<CustomRoles> IsSheriffRole =
@@ -132,7 +132,7 @@ public sealed class Eraser : RoleBase, IImpostor, IUsePhantomButton
             if (player.IsAlive() is false) continue;//既に死んでたら役職を消さない。
 
             //消したと思ってるリスト
-            TryedEraseds.Add(player.PlayerId);
+            TryedErased.Add(player.PlayerId);
             //クルーでクルー消せないなら
             if (role.IsCrewmate() && !CanDelCrew) continue;
             //シェリフ系役職で消せないなら
@@ -170,7 +170,7 @@ public sealed class Eraser : RoleBase, IImpostor, IUsePhantomButton
         seen ??= seer;
 
         //消された人
-        if (TryedEraseds.Contains(seen.PlayerId)) return "<color=#ff1919>□</color>";
+        if (TryedErased.Contains(seen.PlayerId)) return "<color=#ff1919>□</color>";
 
         //死んでたら消す予定の人の処理をしない
         if (!Player.IsAlive()) return "";

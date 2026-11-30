@@ -358,7 +358,7 @@ namespace TownOfHost
 
         public static void OnComebackMessage(byte Sendto = byte.MaxValue)
         {
-            if (Main.UseingJapanese)
+            if (Main.UsingJapanese)
             {
                 var varsion = Main.PluginShowVersion;
                 var text = $"<size=70%>この部屋では\n<{Main.ModColor}><size=180%><b>{Main.ModName}</color></b></size> v.{varsion}\nを導入しております。<size=40%>\n\n</size>現在AmongUsでは、<#fc8803>公開ルームでのMod利用はできません</color><size=80%>\n";
@@ -391,7 +391,7 @@ namespace TownOfHost
             }
             if (Main.DebugVersion)
             {
-                if (Main.UseingJapanese)
+                if (Main.UsingJapanese)
                     Utils.SendMessage($"<size=120%>☆これはデバッグ版です☆</size>\n<line-height=80%><size=70%>\n・正式リリース版ではありません。\n・バグが発生する場合があります。\nバグが発生した場合はTOH-KのDiscordで報告すること!", Sendto, "<#ff1919>【=====　これはデバッグ版です　=====】</color>");
                 else
                     Utils.SendMessage($"<size=120%>☆This is a debug version☆</size=120%>\n<line-height=80%><size=70%>This is not an official release version. \n If you encounter a bug, report it on TOH-K Discord!", Sendto, "<#ff1919>【==　This is Debug version　==】</color>");

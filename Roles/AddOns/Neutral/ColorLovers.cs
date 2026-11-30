@@ -22,10 +22,10 @@ class ColorLovers
     public OptionItem Win3player;
     public OptionItem LoverSetRole;
     public AssignOptionItem LoversRole1;
-    public OptionItem AssingImpostor;
-    public OptionItem AssingMadmate;
-    public OptionItem AssingCrewmate;
-    public OptionItem AssingNeutral;
+    public OptionItem AssignImpostor;
+    public OptionItem AssignMadmate;
+    public OptionItem AssignCrewmate;
+    public OptionItem AssignNeutral;
 
     static readonly CustomRoles[] Loverremove =
     {
@@ -41,14 +41,14 @@ class ColorLovers
         LoverRole = role;
         Id = id;
         SetupRoleOptions(id, TabGroup.Combinations, role, assignCountRule: new(2, 2, 2), fromtext: role is CustomRoles.Lovers ? "<color=#000000>From:</color><color=#ff6be4>Love Couple Mod</color></size>" : "");
-        AssingImpostor = BooleanOptionItem.Create(id + 11, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
-        AssingMadmate = BooleanOptionItem.Create(id + 12, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
-        AssingCrewmate = BooleanOptionItem.Create(id + 13, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
-        AssingNeutral = BooleanOptionItem.Create(id + 14, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
-        AssingImpostor.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("TeamImpostor")) } };
-        AssingMadmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("Madmate")) } };
-        AssingCrewmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.CrewmateBlue, Translator.GetString("TeamCrewmate")) } };
-        AssingNeutral.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.AcceptedGreen, Translator.GetString("Neutral")) } };
+        AssignImpostor = BooleanOptionItem.Create(id + 11, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
+        AssignMadmate = BooleanOptionItem.Create(id + 12, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
+        AssignCrewmate = BooleanOptionItem.Create(id + 13, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
+        AssignNeutral = BooleanOptionItem.Create(id + 14, "AssingroleType", true, TabGroup.Combinations, false).SetSubRoleOptionItem(role).SetEnabled(() => !LoversRole1.GetBool());
+        AssignImpostor.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("TeamImpostor")) } };
+        AssignMadmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("Madmate")) } };
+        AssignCrewmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.CrewmateBlue, Translator.GetString("TeamCrewmate")) } };
+        AssignNeutral.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.AcceptedGreen, Translator.GetString("Neutral")) } };
         LoverSetRole = BooleanOptionItem.Create(id + 9, "FixedRole", false, TabGroup.Combinations, false).SetSubRoleOptionItem(role);
         LoversRole1 = (AssignOptionItem)AssignOptionItem.Create(id + 10, "FixedRole", 0, TabGroup.Combinations, false, true, true, true, true, false, Loverremove).SetParent(LoverSetRole).SetParentRole(role);
         ObjectOptionitem.Create(id + 15, "AddonOption", true, "", TabGroup.Combinations).SetOptionName(() => "Role Option").SetSubRoleOptionItem(role);
@@ -64,8 +64,8 @@ class ColorLovers
         LoverPlayer.Clear();
         IsLoversDead = false;
     }
-    #region  Assing
-    public void AssingSetRole()
+    #region  Assign
+    public void AssignSetRole()
     {
         LoverPlayer.Clear();
         IsLoversDead = false;
@@ -75,8 +75,8 @@ class ColorLovers
         var count = Math.Clamp(LoverRole.GetRealCount(), 0, PlayerCatch.AllPlayerControls.Where(pc => !Loverremove.Contains(pc.GetCustomRole()) && !pc.IsLovers()).Count());
         if (count <= 0) return;
 
-        List<PlayerControl> Assingplayer1 = new();
-        List<PlayerControl> Assingplayer2 = new();
+        List<PlayerControl> Assignplayer1 = new();
+        List<PlayerControl> Assignplayer2 = new();
         foreach (var pc in PlayerCatch.AllPlayerControls)
         {
             var role = pc.GetCustomRole();
@@ -86,23 +86,23 @@ class ColorLovers
 
             if (LoversRole1.RoleValues[AssignOptionItem.Getpresetid()].Contains(role))
             {
-                Assingplayer1.Add(pc);
-                Assingplayer2.Add(pc);
+                Assignplayer1.Add(pc);
+                Assignplayer2.Add(pc);
             }
         }
-        if (Assingplayer1.Count is not 0)
+        if (Assignplayer1.Count is not 0)
         {
-            var pc = Assingplayer1[IRandom.Instance.Next(Assingplayer1.Count)];
+            var pc = Assignplayer1[IRandom.Instance.Next(Assignplayer1.Count)];
 
             Lovers.HaveLoverDontTaskPlayers.Add(pc.PlayerId);
             PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(LoverRole);
             LoverPlayer.Add(pc);
-            Assingplayer2.Remove(pc);
+            Assignplayer2.Remove(pc);
             Logger.Info($"役職設定1{pc.Data.GetLogPlayerName()} => {LoverRole}", "Lover");
         }
-        if (Assingplayer2.Count is not 0)
+        if (Assignplayer2.Count is not 0)
         {
-            var pc = Assingplayer2[IRandom.Instance.Next(Assingplayer2.Count)];
+            var pc = Assignplayer2[IRandom.Instance.Next(Assignplayer2.Count)];
 
             Lovers.HaveLoverDontTaskPlayers.Add(pc.PlayerId);
             PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(LoverRole);
@@ -110,57 +110,57 @@ class ColorLovers
             Logger.Info($"役職設定2{pc.Data.GetLogPlayerName()} => {LoverRole}", "Lover");
         }
     }
-    public void AssingOther()
+    public void AssignOther()
     {
         if (!LoverRole.IsPresent()) return;
         if (2 <= LoverPlayer.Count) return;
         var count = Math.Clamp(LoverRole.GetRealCount(), 0, PlayerCatch.AllPlayerControls.Where(pc => !Loverremove.Contains(pc.GetCustomRole()) && !pc.IsLovers()).Count());
         if (count <= 0) return;
 
-        List<PlayerControl> AssingTarget = new();
+        List<PlayerControl> AssignTarget = new();
         foreach (var pc in PlayerCatch.AllPlayerControls)
         {
             if (pc.IsLovers()) continue;
             if (Loverremove.Contains(pc.GetCustomRole())) continue;
 
-            if (!AssingImpostor.GetBool() && !AssingMadmate.GetBool() && !AssingCrewmate.GetBool() && !AssingNeutral.GetBool())
+            if (!AssignImpostor.GetBool() && !AssignMadmate.GetBool() && !AssignCrewmate.GetBool() && !AssignNeutral.GetBool())
             { }
             else
             {
                 var team = pc.GetCustomRole().GetCustomRoleTypes();
                 switch (team)
                 {
-                    case CustomRoleTypes.Crewmate: if (!AssingCrewmate.GetBool()) continue; break;
-                    case CustomRoleTypes.Impostor: if (!AssingImpostor.GetBool()) continue; break;
-                    case CustomRoleTypes.Neutral: if (!AssingNeutral.GetBool()) continue; break;
-                    case CustomRoleTypes.Madmate: if (!AssingMadmate.GetBool()) continue; break;
+                    case CustomRoleTypes.Crewmate: if (!AssignCrewmate.GetBool()) continue; break;
+                    case CustomRoleTypes.Impostor: if (!AssignImpostor.GetBool()) continue; break;
+                    case CustomRoleTypes.Neutral: if (!AssignNeutral.GetBool()) continue; break;
+                    case CustomRoleTypes.Madmate: if (!AssignMadmate.GetBool()) continue; break;
                 }
             }
-            AssingTarget.Add(pc);
+            AssignTarget.Add(pc);
         }
-        if (AssingTarget.Count < (2 - LoverPlayer.Count)) return;
+        if (AssignTarget.Count < (2 - LoverPlayer.Count)) return;
 
         {
-            var pc = AssingTarget[IRandom.Instance.Next(AssingTarget.Count)];
+            var pc = AssignTarget[IRandom.Instance.Next(AssignTarget.Count)];
 
             Lovers.HaveLoverDontTaskPlayers.Add(pc.PlayerId);
             PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(LoverRole);
             LoverPlayer.Add(pc);
             Logger.Info($"役職設定{pc.Data.GetLogPlayerName()} => {LoverRole}", "Lover");
-            AssingTarget.Remove(pc);
+            AssignTarget.Remove(pc);
         }
-        if (AssingTarget.Count > 0 && LoverPlayer.Count == 1)
+        if (AssignTarget.Count > 0 && LoverPlayer.Count == 1)
         {
-            var pc = AssingTarget[IRandom.Instance.Next(AssingTarget.Count)];
+            var pc = AssignTarget[IRandom.Instance.Next(AssignTarget.Count)];
 
             Lovers.HaveLoverDontTaskPlayers.Add(pc.PlayerId);
             PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(LoverRole);
             LoverPlayer.Add(pc);
             Logger.Info($"役職設定{pc.Data.GetLogPlayerName()} => {LoverRole}", "Lover");
-            AssingTarget.Remove(pc);
+            AssignTarget.Remove(pc);
         }
     }
-    public void AssingCheck()
+    public void AssignCheck()
     {
         if (LoverPlayer.Count is 0)
         {

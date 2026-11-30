@@ -238,7 +238,7 @@ public sealed class Inspector : RoleBase, ISelfVoter
         if (Max > count && Is(voter) && TargetPlayerId is byte.MaxValue && Awakened)
         {
             var target = PlayerCatch.GetPlayerById(votedForId);
-            if (Votemode == AbilityVoteMode.NomalVote)
+            if (Votemode == AbilityVoteMode.NormalVote)
             {
                 if (Player.PlayerId == votedForId || votedForId == SkipId) return true;
                 Inspect(votedForId);

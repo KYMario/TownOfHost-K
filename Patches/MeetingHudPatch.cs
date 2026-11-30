@@ -141,7 +141,7 @@ public static class MeetingHudPatch
             InnerNetClientPatch.DontTouch = false;
             GameStates.AlreadyDied |= !PlayerCatch.IsAllAlive;
             PlayerCatch.OldAlivePlayerControles.Clear();
-            CheckGetNomalAchievement.OnMeeting();
+            CheckGetNormalAchievement.OnMeeting();
             foreach (var pc in PlayerCatch.AllPlayerControls)
             {
                 //pc.GetPlayerState().IsBlackOut = false;
@@ -320,7 +320,7 @@ public static class MeetingHudPatch
 
                 limittext = GetString("TimeLimit") + "<size=80%>";
 
-                var admins = Check(DisableDevice.GetAddminTimer(false));
+                var admins = Check(DisableDevice.GetAdminTimer(false));
                 if (admins is not "") admins = $"\n{GetString("Addmin")}{admins}";
                 var vitals = Check(DisableDevice.GetVitalTimer(false));
                 if (vitals is not "") vitals = $"\n{GetString("Vital")}{vitals}";
@@ -527,7 +527,7 @@ public static class MeetingHudPatch
                         var team = seer.GetCustomRole().GetCustomRoleTypes();
                         if (Options.CanSeeTimeLimit.GetBool() && DisableDevice.optTimeLimitDevices)
                         {
-                            var info = "<size=60%>" + DisableDevice.GetAddminTimer() + "</color>　" + DisableDevice.GetCamTimr() + "</color>　" + DisableDevice.GetVitalTimer() + "</color></size>";
+                            var info = "<size=60%>" + DisableDevice.GetAdminTimer() + "</color>　" + DisableDevice.GetCamTimr() + "</color>　" + DisableDevice.GetVitalTimer() + "</color></size>";
                             if ((team == CustomRoleTypes.Impostor && Options.CanseeImpTimeLimit.GetBool()) || (team == CustomRoleTypes.Crewmate && Options.CanseeCrewTimeLimit.GetBool())
                             || (team == CustomRoleTypes.Neutral && Options.CanseeNeuTimeLimit.GetBool()) || (team == CustomRoleTypes.Madmate && Options.CanseeMadTimeLimit.GetBool()) || !seer.IsAlive())
                                 if (info != "")

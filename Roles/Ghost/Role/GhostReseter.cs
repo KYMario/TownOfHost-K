@@ -8,23 +8,23 @@ namespace TownOfHost.Roles.Ghost
 {
     public class GhostReseter
     {
-        static GhostRoleAssingData Data;
+        static GhostRoleAssignData Data;
         private static readonly int Id = 16400;
         public static List<byte> playerIdList = new();
         public static OptionItem CoolDown;
         public static OptionItem ResetAbilityCool;
         public static OptionItem Count;
         public static Dictionary<byte, int> Counts = new();
-        static OptionItem AssingMadmate;
+        static OptionItem AssignMadmate;
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.GhostReseter);
-            Data = GhostRoleAssingData.Create(Id + 1, CustomRoles.GhostReseter, CustomRoleTypes.Crewmate);
+            Data = GhostRoleAssignData.Create(Id + 1, CustomRoles.GhostReseter, CustomRoleTypes.Crewmate);
             CoolDown = FloatOptionItem.Create(Id + 2, "Cooldown", new(0f, 180f, 0.5f), 25f, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.GhostReseter]).SetParentRole(CustomRoles.GhostReseter);
             ResetAbilityCool = BooleanOptionItem.Create(Id + 3, "GhostReseterResetAbilityCool", true, TabGroup.GhostRoles, false).SetParent(CustomRoleSpawnChances[CustomRoles.GhostReseter]).SetParentRole(CustomRoles.GhostReseter);
             Count = IntegerOptionItem.Create(Id + 4, "GhostReseterCount", new(1, 99, 1), 2, TabGroup.GhostRoles, false).SetParent(CustomRoleSpawnChances[CustomRoles.GhostReseter]).SetParentRole(CustomRoles.GhostReseter);
-            AssingMadmate = BooleanOptionItem.Create(Id + 5, "AssgingMadmate", false, TabGroup.GhostRoles, false).SetParentRole(CustomRoles.GhostReseter)
+            AssignMadmate = BooleanOptionItem.Create(Id + 5, "AssgingMadmate", false, TabGroup.GhostRoles, false).SetParentRole(CustomRoles.GhostReseter)
                         .SetParent(CustomRoleSpawnChances[CustomRoles.GhostReseter]);
         }
 
@@ -35,7 +35,7 @@ namespace TownOfHost.Roles.Ghost
 
             CustomRoleManager.MarkOthers.Add(OtherMark);
             SubRoleRPCSender.AddHandler(CustomRoles.GhostReseter, ReceiveRPC);
-            Data.SubRoleType = AssingMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
+            Data.SubRoleType = AssignMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
         }
         public static void Add(byte playerId)
         {

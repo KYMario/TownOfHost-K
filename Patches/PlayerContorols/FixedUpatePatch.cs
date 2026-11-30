@@ -149,14 +149,14 @@ namespace TownOfHost
                             {
                                 if (DisableDevice.UseCount > 0)
                                 {
-                                    var nowuseing = true;
+                                    var nowusing = true;
                                     if (DisableDevice.optTimeLimitCamAndLog > 0 && DisableDevice.GameLogAndCamTimer > DisableDevice.optTimeLimitCamAndLog)
-                                        nowuseing = false;
+                                        nowusing = false;
 
                                     if (DisableDevice.optTurnTimeLimitCamAndLog > 0 && DisableDevice.TurnLogAndCamTimer > DisableDevice.optTurnTimeLimitCamAndLog)
-                                        nowuseing = false;
+                                        nowusing = false;
 
-                                    if (nowuseing)
+                                    if (nowusing)
                                     {
                                         if (DisableDevice.optTimeLimitDevices)
                                             DisableDevice.GameLogAndCamTimer += Time.fixedDeltaTime * DisableDevice.UseCount;

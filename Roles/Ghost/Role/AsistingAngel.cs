@@ -24,7 +24,7 @@ namespace TownOfHost.Roles.Ghost
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.AsistingAngel, new(1, 1, 1));
-            GhostRoleAssingData.Create(Id + 1, CustomRoles.AsistingAngel, CustomRoleTypes.Crewmate, CustomRoleTypes.Neutral);
+            GhostRoleAssignData.Create(Id + 1, CustomRoles.AsistingAngel, CustomRoleTypes.Crewmate, CustomRoleTypes.Neutral);
             CoolDown = FloatOptionItem.Create(Id + 2, "AsistingAngelCoolDown", new(0f, 180f, 0.5f), 25f, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.AsistingAngel]).SetParentRole(CustomRoles.AsistingAngel);
             AddClowDown = FloatOptionItem.Create(Id + 3, "AsistingAngelAddClowDown", new(0f, 30f, 0.5f), 5f, TabGroup.GhostRoles, false)
@@ -187,8 +187,8 @@ namespace TownOfHost.Roles.Ghost
         {
             Limit = reader.ReadInt32();
             Track = reader.ReadByte();
-            var AsistId = reader.ReadByte();
-            Asist = AsistId == byte.MaxValue ? null : PlayerCatch.GetPlayerById(AsistId);
+            var AssistId = reader.ReadByte();
+            Asist = AssistId == byte.MaxValue ? null : PlayerCatch.GetPlayerById(AssistId);
 
             var newPos = reader.ReadBoolean() ? new Vector2(999f, 999f) : NetHelpers.ReadVector2(reader);
 

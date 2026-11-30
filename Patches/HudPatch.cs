@@ -241,7 +241,7 @@ namespace TownOfHost
                 }
             }
 
-            if (AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame && Main.DebugSendAmout.Value)
+            if (AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame && Main.DebugSendAmount.Value)
             {
                 if (Input.GetKeyDown(KeyCode.RightShift) && DebugModeManager.IsDebugMode)
                 {

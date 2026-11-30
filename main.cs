@@ -98,7 +98,7 @@ namespace TownOfHost
         public static ConfigEntry<float> MapTheme { get; private set; }
         public static ConfigEntry<bool> ViewPingDetails { get; private set; }
         public static ConfigEntry<bool> DebugChatopen { get; private set; }
-        public static ConfigEntry<bool> DebugSendAmout { get; private set; }
+        public static ConfigEntry<bool> DebugSendAmount { get; private set; }
         public static ConfigEntry<bool> DebugTours { get; private set; }
         public static ConfigEntry<bool> ShowDistance { get; private set; }
         public static ConfigEntry<bool> FpsLimitRemoval { get; private set; }
@@ -119,7 +119,7 @@ namespace TownOfHost
         public static ConfigEntry<float> LastKillCooldown { get; private set; }
         public static ConfigEntry<float> LastShapeshifterCooldown { get; private set; }
         public static ConfigEntry<bool> LastKickModClient { get; private set; }
-        public static bool UseingJapanese => ForceJapanese.Value || TranslationController.Instance.currentLanguage.languageID is SupportedLangs.Japanese;
+        public static bool UsingJapanese => ForceJapanese.Value || TranslationController.Instance.currentLanguage.languageID is SupportedLangs.Japanese;
         public static OptionBackupData RealOptionsData;
         public static Dictionary<byte, string> AllPlayerNames = new();
         public static Dictionary<(byte, byte), string> LastNotifyNames;
@@ -197,7 +197,7 @@ namespace TownOfHost
             MapTheme = Config.Bind("Client Options", "MapTheme", AmongUs.Data.Settings.AudioSettingsData.DEFAULT_MUSIC_VOLUME);
             ViewPingDetails = Config.Bind("Client Options", "View Ping Details", false);
             DebugChatopen = Config.Bind("Client Options", "Debug Chat open", false);
-            DebugSendAmout = Config.Bind("Client Options", "Debug Send Amout", false);
+            DebugSendAmount = Config.Bind("Client Options", "Debug Send Amout", false);
             DebugTours = Config.Bind("Client Options", "DebugTours", false);
             ShowDistance = Config.Bind("Client Options", "Show Distance", false);
             FpsLimitRemoval = Config.Bind("Client Options", "Fps Limit Removal", false);

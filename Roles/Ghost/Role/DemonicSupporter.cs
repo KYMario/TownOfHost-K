@@ -11,7 +11,7 @@ namespace TownOfHost.Roles.Ghost
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.DemonicSupporter);
-            GhostRoleAssingData.Create(Id + 1, CustomRoles.DemonicSupporter, CustomRoleTypes.Madmate);
+            GhostRoleAssignData.Create(Id + 1, CustomRoles.DemonicSupporter, CustomRoleTypes.Madmate);
         }
         public static void Init()
         {

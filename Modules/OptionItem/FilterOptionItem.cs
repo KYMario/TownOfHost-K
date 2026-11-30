@@ -17,7 +17,7 @@ namespace TownOfHost
         public (bool impostor, bool madmate, bool crewmate, bool neutral, bool addon) roles;
 
         // コンストラクタ
-        public FilterOptionItem(int id, string name, int defaultValue, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null)
+        public FilterOptionItem(int id, string name, int defaultValue, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassign = null)
         : base(id, name, defaultValue, tab, isSingleValue)
         {
             Selections = new Dictionary<CustomRoles, int>
@@ -35,43 +35,43 @@ namespace TownOfHost
             {
                 Selection = Selections;
             }
-            NotAssin = notassing;
+            NotAssin = notassign;
             roles = (imp, mad, crew, neu, addon);
             Rule = (0, Selections.Count - 1, 1);
         }
         public static FilterOptionItem Create(
-            int id, string name, int defaultIndex, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, params CustomRoles[] notassing
+            int id, string name, int defaultIndex, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, params CustomRoles[] notassign
         )
         {
             return new FilterOptionItem(
-                id, name, defaultIndex, tab, isSingleValue, imp, mad, crew, neu, addon, () => notassing
+                id, name, defaultIndex, tab, isSingleValue, imp, mad, crew, neu, addon, () => notassign
             );
         }
         public static FilterOptionItem Create(
-            int id, Enum name, int defaultIndex, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null
+            int id, Enum name, int defaultIndex, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassign = null
         )
         {
             return new FilterOptionItem(
-                id, name.ToString(), defaultIndex, tab, isSingleValue, imp, mad, crew, neu, addon, notassing
+                id, name.ToString(), defaultIndex, tab, isSingleValue, imp, mad, crew, neu, addon, notassign
             );
         }
         public static FilterOptionItem Create(
-            SimpleRoleInfo roleInfo, int idOffset, Enum name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null
+            SimpleRoleInfo roleInfo, int idOffset, Enum name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassign = null
         )
         {
             var opt = new FilterOptionItem(
-                roleInfo.ConfigId + idOffset, name.ToString(), defaultIndex, roleInfo.Tab, isSingleValue, imp, mad, crew, neu, addon, notassing
+                roleInfo.ConfigId + idOffset, name.ToString(), defaultIndex, roleInfo.Tab, isSingleValue, imp, mad, crew, neu, addon, notassign
             );
             opt.SetParent(parent ?? roleInfo.RoleOption);
             opt.SetParentRole(roleInfo.RoleName);
             return opt;
         }
         public static FilterOptionItem Create(
-            SimpleRoleInfo roleInfo, int idOffset, string name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null
+            SimpleRoleInfo roleInfo, int idOffset, string name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassign = null
         )
         {
             var opt = new FilterOptionItem(
-                roleInfo.ConfigId + idOffset, name, defaultIndex, roleInfo.Tab, isSingleValue, imp, mad, crew, neu, addon, notassing
+                roleInfo.ConfigId + idOffset, name, defaultIndex, roleInfo.Tab, isSingleValue, imp, mad, crew, neu, addon, notassign
             );
             opt.SetParent(parent ?? roleInfo.RoleOption);
             opt.SetParentRole(roleInfo.RoleName);
@@ -111,8 +111,8 @@ namespace TownOfHost
                 SetValue(0);
                 return;
             }
-            var notassings = NotAssin?.Invoke() ?? [];
-            if (notassings.Contains(role) && notassings.Count() > 0)
+            var notassigns = NotAssin?.Invoke() ?? [];
+            if (notassigns.Contains(role) && notassigns.Count() > 0)
             {
                 SetValue(0);
                 return;

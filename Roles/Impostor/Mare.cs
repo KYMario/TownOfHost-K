@@ -38,7 +38,7 @@ public sealed class Mare : RoleBase, IImpostor
         SpeedInLightsOut = OptionSpeedInLightsOut.GetFloat();
         CanSeeNameColor = OptionCanSeeNameColor.GetBool();
         AllCanKill = OptionAllCanKill.GetBool();
-        NomalKillCooldown = NowKillCoolDown = OptionKillCooldown.GetFloat();
+        NormalKillCooldown = NowKillCoolDown = OptionKillCooldown.GetFloat();
 
         IsActivateKill = false;
         IsAccelerated = false;
@@ -51,7 +51,7 @@ public sealed class Mare : RoleBase, IImpostor
     private static OptionItem OptionSpeedInLightsOut;
     private static OptionItem OptionCanSeeNameColor; static bool CanSeeNameColor;
     private static OptionItem OptionAllCanKill; static bool AllCanKill;
-    private static OptionItem OptionKillCooldown; static float NomalKillCooldown;
+    private static OptionItem OptionKillCooldown; static float NormalKillCooldown;
     private static OptionItem OptionDarkKilldis;
     enum OptionName
     {
@@ -79,7 +79,7 @@ public sealed class Mare : RoleBase, IImpostor
         OptionDarkKilldis = StringOptionItem.Create(RoleInfo, 15, OptionName.MareDarkKilldistance, EnumHelper.GetAllNames<OverrideKilldistance.KillDistance>(), 0, false);
     }
     public bool CanUseKillButton() => IsActivateKill || AllCanKill;
-    public float CalculateKillCooldown() => IsActivateKill ? KillCooldownInLightsOut : NomalKillCooldown;
+    public float CalculateKillCooldown() => IsActivateKill ? KillCooldownInLightsOut : NormalKillCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
     {
         if (IsActivateKill && !IsAccelerated)
@@ -162,7 +162,7 @@ public sealed class Mare : RoleBase, IImpostor
 
     void IKiller.OnMurderPlayerAsKiller(MurderInfo info)
     {
-        NowKillCoolDown = NomalKillCooldown;
+        NowKillCoolDown = NormalKillCooldown;
         if (Utils.IsActive(SystemTypes.Electrical))
             flugn1++;
         if (flugn1 is 2) Achievements.RpcCompleteAchievement(Player.PlayerId, 0, achievements[0]);
@@ -180,7 +180,7 @@ public sealed class Mare : RoleBase, IImpostor
     }
     public override void AfterMeetingTasks()
     {
-        NowKillCoolDown = NomalKillCooldown;
+        NowKillCoolDown = NormalKillCooldown;
         flugn1 = 0;
     }
     int flugn1;

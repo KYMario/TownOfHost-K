@@ -67,7 +67,7 @@ public sealed class PonkotuTeller : RoleBase, ISelfVoter
     private static OptionItem Optioncantaskcount;
     private static OptionItem Option1MeetingMaximum;
     private static OptionItem Optionrolename;
-    private static OptionItem OptionDontChengeGame;
+    private static OptionItem OptionDontChangeGame;
     static OptionItem OptAwakening;
     static OptionItem MeisFT;
     bool Awakened;
@@ -112,7 +112,7 @@ public sealed class PonkotuTeller : RoleBase, ISelfVoter
             .SetValueFormat(OptionFormat.Times).SetZeroNotation(OptionZeroNotation.Infinity);
         OptAwakening = BooleanOptionItem.Create(RoleInfo, 16, GeneralOption.AbilityAwakening, false, false, OptionNonAlignFortuneTeller);
         MeisFT = BooleanOptionItem.Create(RoleInfo, 18, Option.PonkotuTellerMyisFT, false, false);
-        OptionDontChengeGame = BooleanOptionItem.Create(RoleInfo, 20, Option.PonkotuDontChengeGame, false, false);
+        OptionDontChangeGame = BooleanOptionItem.Create(RoleInfo, 20, Option.PonkotuDontChengeGame, false, false);
     }
     private void SendRPC(byte targetId, CustomRoles role)
     {
@@ -145,7 +145,7 @@ public sealed class PonkotuTeller : RoleBase, ISelfVoter
         if (!Canuseability()) return true;
         if (Max > count && Is(voter) && MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) && (MeetingUsedcount < onemeetingmaximum || onemeetingmaximum == 0))
         {
-            if (Votemode == AbilityVoteMode.NomalVote)
+            if (Votemode == AbilityVoteMode.NormalVote)
             {
                 if (Player.PlayerId == votedForId || votedForId == SkipId) return true;
                 UseTellAbility(votedForId);
@@ -173,7 +173,7 @@ public sealed class PonkotuTeller : RoleBase, ISelfVoter
         int chance = IRandom.Instance.Next(0, 101);
         var target = PlayerCatch.GetPlayerById(votedForId);
         if (!target.IsAlive()) return;
-        if (GameTell.TryGetValue(votedForId, out var telledrole) && OptionDontChengeGame.GetBool())
+        if (GameTell.TryGetValue(votedForId, out var telledrole) && OptionDontChangeGame.GetBool())
         {
             Logger.Info($"Player: {Player.name},Target: {target.name}, count: {count}(再掲)", "PonkotuTeller");
             var lasttext = GetString("Skill.Tellerfin") + (telledrole.IsCrewmate() ? "!" : "...");

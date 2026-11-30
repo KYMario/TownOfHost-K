@@ -45,7 +45,7 @@ public sealed class Sniper : RoleBase, IImpostor
         AimAssist = SniperAimAssist.GetBool();
         AimAssistOneshot = SniperAimAssistOnshot.GetBool();
         Cankill = OpCankill.GetBool();
-        CanNomalShape = OpCanShape.GetBool();
+        CanNormalShape = OpCanShape.GetBool();
         ShapeCooldown = OpShapeCool.GetFloat();
         ShapeDuration = OpShapeDuration.GetFloat();
 
@@ -92,7 +92,7 @@ public sealed class Sniper : RoleBase, IImpostor
     bool AimAssist;
     bool AimAssistOneshot;
     bool Cankill;
-    bool CanNomalShape;
+    bool CanNormalShape;
     float ShapeCooldown;
     float ShapeDuration;
     bool MeetingReset;
@@ -162,7 +162,7 @@ public sealed class Sniper : RoleBase, IImpostor
     }
     public override bool CheckShapeshift(PlayerControl target, ref bool animate)
     {
-        if (!Player.IsAlive() || (BulletCount <= 0 && !CanNomalShape)) return false;
+        if (!Player.IsAlive() || (BulletCount <= 0 && !CanNormalShape)) return false;
         return true;
     }
     /// <summary>

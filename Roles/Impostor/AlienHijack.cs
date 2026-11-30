@@ -47,7 +47,7 @@ public sealed class AlienHijack : RoleBase, IMeetingTimeAlterable, IImpostor, IN
         CustomRoleManager.OnFixedUpdateOthers.Add(OnFixedUpdateOthers);
         CustomRoleManager.MarkOthers.Add(GetMarkOthers);
         InsiderCansee.Clear();
-        NameAddmin.Clear();
+        NameAdmin.Clear();
     }
     public override void Add()
     {
@@ -79,7 +79,7 @@ public sealed class AlienHijack : RoleBase, IMeetingTimeAlterable, IImpostor, IN
         if (!AmongUsClient.Instance.AmHost) return;
         if (AddOns.Common.Amnesia.CheckAbilityreturn(Player)) return;
         Remotekillertarget = 111;
-        NameAddmin.Clear();
+        NameAdmin.Clear();
         Puppets.Clear();
         PuppetCooltime.Clear();
         SendRPC(byte.MaxValue, 0);
@@ -137,7 +137,7 @@ public sealed class AlienHijack : RoleBase, IMeetingTimeAlterable, IImpostor, IN
                 }
                 messagebuilder.Append(builder);
                 messagebuilder.Append('\n');
-                NameAddmin.Add(list[index].PlayerId, builder.ToString());
+                NameAdmin.Add(list[index].PlayerId, builder.ToString());
 
                 builder.Clear();
                 index++;
@@ -611,7 +611,7 @@ public sealed class AlienHijack : RoleBase, IMeetingTimeAlterable, IImpostor, IN
         var text = "";
         if (isForMeeting)
         {
-            if (!NameAddmin.TryGetValue(seen.PlayerId, out var Admin)) return "";
+            if (!NameAdmin.TryGetValue(seen.PlayerId, out var Admin)) return "";
             text = "<color=#8cffff><size=1.5>" + Admin + "</color></size>";
         }
         if (seer != Player || seen != Player)
@@ -842,7 +842,7 @@ public sealed class AlienHijack : RoleBase, IMeetingTimeAlterable, IImpostor, IN
     //ヴァンパイア
     Dictionary<byte, float> BittenPlayers = new(14);
     //イビルハッカー
-    static Dictionary<byte, string> NameAddmin = new();
+    static Dictionary<byte, string> NameAdmin = new();
     //パペッティア
     static Dictionary<byte, float> PuppetCooltime = new(15);
     static Dictionary<byte, AlienHijack> Puppets = new(15);
