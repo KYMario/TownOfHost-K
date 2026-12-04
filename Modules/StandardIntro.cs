@@ -174,7 +174,7 @@ class StandardIntro
                                 pc.Data.RpcSetTasks(taskids);
                             else
                             {
-                                Logger.Error($"{pc.Data.GetLogPlayerName()} => taskIds is null", "AssingTask");
+                                Logger.Error($"{pc.Data.GetLogPlayerName()} => taskIds is null", "AssignTask");
                                 pc.Data.RpcSetTasks(Array.Empty<byte>());//再配布と同じ処理を行なっておく。
                             }
                         });

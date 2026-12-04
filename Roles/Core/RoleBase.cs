@@ -81,7 +81,7 @@ public abstract class RoleBase : IDisposable
     /// <summary>
     /// ゲーム開始後にインスタンス作成された時に呼ばれる関数
     /// </summary>
-    public virtual void ChengeRoleAdd()
+    public virtual void ChangeRoleAdd()
     { }
     /// <summary>
     /// ロールベースが破棄されるときに呼ばれる関数

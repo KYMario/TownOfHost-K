@@ -28,7 +28,7 @@ public sealed class Madonna : RoleBase, ISelfVoter
             {
                 AssignCountRule = new(1, 1, 1)
             },
-            Desc: () => string.Format(GetString("MadonnaDesc"), GetString(ChangeRoles[OptionLoverChenge.GetValue()].ToString()), Optionlimit.GetInt())
+            Desc: () => string.Format(GetString("MadonnaDesc"), GetString(ChangeRoles[OptionLoverChange.GetValue()].ToString()), Optionlimit.GetInt())
         );
     public Madonna(PlayerControl player)
     : base(
@@ -38,7 +38,7 @@ public sealed class Madonna : RoleBase, ISelfVoter
     )
     {
         limit = Optionlimit.GetInt();
-        LoverChenge = ChangeRoles[OptionLoverChenge.GetValue()];
+        LoverChange = ChangeRoles[OptionLoverChange.GetValue()];
         IsKnowRole = MaLoversKnowRole.GetBool();
         IsNonLover = true;
         Vindictive = false;
@@ -46,8 +46,8 @@ public sealed class Madonna : RoleBase, ISelfVoter
         IsAmnesia = false;
     }
     private static OptionItem Optionlimit;
-    private static OptionItem OptionLoverChenge;
-    public static CustomRoles LoverChenge;
+    private static OptionItem OptionLoverChange;
+    public static CustomRoles LoverChange;
     public static OptionItem MadonnaLoverAddwin;
     public static OptionItem MaLoversSolowin3players;
     static OptionItem MaLoversKnowRole;
@@ -80,7 +80,7 @@ public sealed class Madonna : RoleBase, ISelfVoter
         SoloWinOption.Create(RoleInfo, 9, CustomRoles.MadonnaLovers, () => !MadonnaLoverAddwin.GetBool(), defo: 13);
         var cRolesString = ChangeRoles.Select(x => x.ToString()).ToArray();
         Optionlimit = IntegerOptionItem.Create(RoleInfo, 10, Option.Madonnalimit, new(1, 10, 1), 3, false).SetValueFormat(OptionFormat.day);
-        OptionLoverChenge = StringOptionItem.Create(RoleInfo, 11, Option.MadonnaFallChenge, cRolesString, 4, false);
+        OptionLoverChange = StringOptionItem.Create(RoleInfo, 11, Option.MadonnaFallChenge, cRolesString, 4, false);
         MaLoversKnowRole = BooleanOptionItem.Create(RoleInfo, 14, "LoversRole", false, false);
         MadonnaLoverAddwin = BooleanOptionItem.Create(RoleInfo, 12, Option.LoversRoleAddwin, false, false);
         MaLoversSolowin3players = BooleanOptionItem.Create(RoleInfo, 13, Option.LoverSoloWin3players, false, false);
@@ -124,8 +124,8 @@ public sealed class Madonna : RoleBase, ISelfVoter
             IsNonLover = false;
             Vindictive = true;
             SendRPC();
-            Logger.Info($"Player: {Player.name},Target: {target.name}　相手が片思いで断わられた{LoverChenge}に役職変更。", "Madonna");
-            Utils.SendMessage(string.Format(GetString("Skill.MadonnaOneLover"), UtilsName.GetPlayerColor(target, true), GetString($"{LoverChenge}")) + GetString("VoteSkillFin"), Player.PlayerId);
+            Logger.Info($"Player: {Player.name},Target: {target.name}　相手が片思いで断わられた{LoverChange}に役職変更。", "Madonna");
+            Utils.SendMessage(string.Format(GetString("Skill.MadonnaOneLover"), UtilsName.GetPlayerColor(target, true), GetString($"{LoverChange}")) + GetString("VoteSkillFin"), Player.PlayerId);
             Utils.SendMessage(string.Format(GetString("Skill.MadonnaOneLoverNo"), UtilsName.GetPlayerColor(Player, true)), target.PlayerId);
 
             UtilsGameLog.AddGameLog($"Madonna", string.Format(GetString("Log.MadoonaFa"), UtilsName.GetPlayerColor(Player, true), UtilsName.GetPlayerColor(target, true)));
@@ -137,8 +137,8 @@ public sealed class Madonna : RoleBase, ISelfVoter
                 IsNonLover = false;
                 Vindictive = true;
                 SendRPC();
-                Logger.Info($"Player: {Player.name},Target: {target.name}　視線が凄いからやめといた{LoverChenge}に役職変更。", "Madonna");
-                Utils.SendMessage(string.Format(GetString("Skill.MadonnnaOneLovertarget"), UtilsName.GetPlayerColor(target, true), GetString($"{LoverChenge}")) + GetString("VoteSkillFin"), Player.PlayerId);
+                Logger.Info($"Player: {Player.name},Target: {target.name}　視線が凄いからやめといた{LoverChange}に役職変更。", "Madonna");
+                Utils.SendMessage(string.Format(GetString("Skill.MadonnnaOneLovertarget"), UtilsName.GetPlayerColor(target, true), GetString($"{LoverChange}")) + GetString("VoteSkillFin"), Player.PlayerId);
 
                 UtilsGameLog.AddGameLog($"Madonna", string.Format(GetString("Log.MadoonaFa"), UtilsName.GetPlayerColor(Player, true), UtilsName.GetPlayerColor(target, true)));
             }
@@ -166,8 +166,8 @@ public sealed class Madonna : RoleBase, ISelfVoter
                     IsNonLover = false;
                     Vindictive = true;
                     SendRPC();
-                    Logger.Info($"Player: {Player.name},Target: {target.name}　相手がラバーズなので断わられた{LoverChenge}に役職変更。", "Madonna");
-                    Utils.SendMessage(string.Format(GetString("Skill.MadoonnaMynotcollect"), UtilsName.GetPlayerColor(target, true), GetString($"{LoverChenge}")) + GetString("VoteSkillFin"), Player.PlayerId);
+                    Logger.Info($"Player: {Player.name},Target: {target.name}　相手がラバーズなので断わられた{LoverChange}に役職変更。", "Madonna");
+                    Utils.SendMessage(string.Format(GetString("Skill.MadoonnaMynotcollect"), UtilsName.GetPlayerColor(target, true), GetString($"{LoverChange}")) + GetString("VoteSkillFin"), Player.PlayerId);
                     Utils.SendMessage(string.Format(GetString("Skill.MadonnaOneLoverNo"), UtilsName.GetPlayerColor(Player, true)), target.PlayerId);
 
                     UtilsGameLog.AddGameLog($"Madonna", string.Format(GetString("Log.MadoonaFa"), UtilsName.GetPlayerColor(Player, true), UtilsName.GetPlayerColor(target, true)));
@@ -191,17 +191,17 @@ public sealed class Madonna : RoleBase, ISelfVoter
         else
             if (Player.IsAlive() && !Player.Is(CustomRoles.MadonnaLovers) && Breakup)
             {//生きててラバーズ状態が解消されててる状態なら実行
-                Utils.SendMessage(string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChenge}")), Player.PlayerId);
+                Utils.SendMessage(string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChange}")), Player.PlayerId);
                 Breakup = false;
                 if (!Utils.RoleSendList.Contains(Player.PlayerId)) Utils.RoleSendList.Add(Player.PlayerId);
-                Player.RpcSetCustomRole(LoverChenge, true, log: true);
+                Player.RpcSetCustomRole(LoverChange, true, log: true);
             }
 
         if (Vindictive)
         {
             Vindictive = false;
             Achievements.RpcCompleteAchievement(Player.PlayerId, 0, achievements[1]);
-            Player.RpcSetCustomRole(LoverChenge, true, log: true);
+            Player.RpcSetCustomRole(LoverChange, true, log: true);
         }
         else
             if (limit <= UtilsGameLog.day && IsNonLover && Player.IsAlive())

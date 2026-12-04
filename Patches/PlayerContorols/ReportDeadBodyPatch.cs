@@ -16,7 +16,7 @@ namespace TownOfHost
     {
         public static Dictionary<byte, bool> CanReport;
         public static Dictionary<byte, bool> IgnoreBodyids;
-        public static Dictionary<byte, string> ChengeMeetingInfo;
+        public static Dictionary<byte, string> ChangeMeetingInfo;
         public static Dictionary<byte, List<NetworkedPlayerInfo>> WaitReport = new();
         static bool Wait;
         public static uint reporternetid;
@@ -332,7 +332,7 @@ namespace TownOfHost
                     var DieName = Palette.GetColorName(colorid);
                     var check = false;
                     var color = Palette.PlayerColors[colorid];
-                    if (ChengeMeetingInfo.TryGetValue(target.PlayerId, out var output))
+                    if (ChangeMeetingInfo.TryGetValue(target.PlayerId, out var output))
                     {
                         color = ModColors.NeutralGray;
                         check = true;

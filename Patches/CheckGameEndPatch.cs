@@ -196,7 +196,7 @@ namespace TownOfHost
                 Logger.Info($"{CustomWinnerHolder.WinnerTeam} ({reason})", "Winner");
                 CustomWinnerHolder.winners.Do(winner => Logger.Info($"winnerteam:{winner} ({reason})", "Winner"));
 
-                if (Options.OutroCrewWinreasonchenge.GetBool() && (reason.Equals(GameOverReason.CrewmatesByTask) || reason.Equals(GameOverReason.CrewmatesByVote)))
+                if (Options.OutroCrewWinreasonchange.GetBool() && (reason.Equals(GameOverReason.CrewmatesByTask) || reason.Equals(GameOverReason.CrewmatesByVote)))
                     reason = GameOverReason.ImpostorsByVote;
 
                 StartEndGame(reason);
@@ -290,7 +290,7 @@ namespace TownOfHost
 
             // ゲーム終了
             GameManager.Instance.RpcEndGame(reason, false);
-            CheckGetNomalAchievement.CallEndGame(reason);
+            CheckGetNormalAchievement.CallEndGame(reason);
         }
         private static void SetRoleSummaryText(CustomRpcSender sender = null)
         {

@@ -39,7 +39,7 @@ public class RoomTaskAssign
         //TaskRoomがnullの場合、再設定する
         if (!TaskRoom.HasValue)
         {
-            ChengeRoom();
+            ChangeRoom();
         }
         else //ある場合
         {
@@ -75,11 +75,11 @@ public class RoomTaskAssign
                 }
                 else
                     Logger.Info($"{TaskRoom}にはもう既にいたから変更するよ", "RoomTaskAssign");
-                ChengeRoom();
+                ChangeRoom();
             }
         }
     }
-    void ChengeRoom()
+    void ChangeRoom()
     {
         if ((playerid.GetPlayerControl()?.GetRoleClass() as IRoomTasker)?.IsAssignRoomTask() is not true) return;
         List<PlainShipRoom> rooms = new();

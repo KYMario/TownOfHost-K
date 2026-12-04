@@ -103,7 +103,7 @@ namespace TownOfHost
                                 }
                             }, 0.2f, "Fix sabotage", true);
                     }
-                    GhostRoleAssingData.AssignAddOnsFromList();
+                    GhostRoleAssignData.AssignAddOnsFromList();
                 }
             }
         }

@@ -54,7 +54,7 @@ class VersionInfoManager
         if (version.NotAvailableOnline is true
         || allversion.NotAvailableOnline is true)
         {
-            infoText = Main.UseingJapanese ? "現在MODを導入してオンラインでプレイすることができません" : "Currently, you cannot Create Room with MODs installed.";
+            infoText = Main.UsingJapanese ? "現在MODを導入してオンラインでプレイすることができません" : "Currently, you cannot Create Room with MODs installed.";
 
             __instance.PlayOnlineButton.gameObject.SetActive(false);
             __instance.playLocalButton.transform.SetLocalX(0);
@@ -63,15 +63,15 @@ class VersionInfoManager
         || allversion.Unavailable is true
         || !IsSupported || Options.LoadError)
         {
-            infoText = Main.UseingJapanese ? "現在MODを導入してプレイすることができません" : "Currently, you cannot play with MODs installed.";
+            infoText = Main.UsingJapanese ? "現在MODを導入してプレイすることができません" : "Currently, you cannot play with MODs installed.";
 
             __instance.PlayOnlineButton.gameObject.SetActive(false);
             __instance.playLocalButton.gameObject.SetActive(false);
             __instance.freePlayButton.gameObject.SetActive(false);
             __instance.howToPlayButton.transform.localPosition += new Vector3(-1, 0, 0);
         }
-        if (!IsSupported) infoText += Main.UseingJapanese ? "\n・サポートされていません。" : "\n・UnSupport.";
-        if (Options.LoadError) infoText += Main.UseingJapanese ? "\n・エラーが発生しています。" : "\n・LoadError.";
+        if (!IsSupported) infoText += Main.UsingJapanese ? "\n・サポートされていません。" : "\n・UnSupported.";
+        if (Options.LoadError) infoText += Main.UsingJapanese ? "\n・エラーが発生しています。" : "\n・LoadError.";
         if (version.BlockPublicRoom.HasValue
         || allversion.BlockPublicRoom.HasValue)
         {
@@ -157,7 +157,7 @@ class VersionInfoManager
 
     private static IEnumerator UpdateText(TextMeshPro infoText)
     {
-        var baseText = $"\n\n\n{(Main.UseingJapanese ? "このAmongUsのバージョンには対応してないよ!!\nアップデートしてね!!" : "This version of Among Us isn't supported!!\nPlease update!!")}";
+        var baseText = $"\n\n\n{(Main.UsingJapanese ? "このAmongUsのバージョンには対応してないよ!!\nアップデートしてね!!" : "This version of Among Us isn't supported!!\nPlease update!!")}";
         baseText += "\n                                                                                    <size=4><#ffffff>hite>";
         string[] omake =
         [
@@ -206,7 +206,7 @@ class VersionInfoManager
             int minutes = totalSeconds / 60;
             int seconds = totalSeconds % 60;
 
-            button.buttonText.text = $"{(Main.UseingJapanese ? "再度チェック可能まで" : "Until it can be checked again")} {minutes:D2}:{seconds:D2}";
+            button.buttonText.text = $"{(Main.UsingJapanese ? "再度チェック可能まで" : "Until it can be checked again")} {minutes:D2}:{seconds:D2}";
             yield return new WaitForSeconds(1f);
             totalSeconds--;
         }
@@ -225,9 +225,9 @@ class VersionInfoManager
     private static void UpdateText(PassiveButton button)
     {
         if (ModUpdater.hasUpdate)
-            button.buttonText.text = Main.UseingJapanese ? "アップデート" : "Update";
+            button.buttonText.text = Main.UsingJapanese ? "アップデート" : "Update";
         else
-            button.buttonText.text = Main.UseingJapanese ? "最新の情報を取得" : "Get the latest information";
+            button.buttonText.text = Main.UsingJapanese ? "最新の情報を取得" : "Get the latest information";
     }
 
     private static void SendBugList(byte sendTo = byte.MaxValue)//allversion不可

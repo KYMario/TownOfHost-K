@@ -33,7 +33,7 @@ public sealed class WhiteHacker : RoleBase
         targetId = byte.MaxValue;
         Maximum = OptionMaximum.GetFloat();
         count = 0;
-        Useing = false;
+        Using = false;
         NowTracker = false;
         Awakened = !OptAwakening.GetBool() || cantaskcount < 1;
     }
@@ -50,7 +50,7 @@ public sealed class WhiteHacker : RoleBase
     private int targetId;
     static float Maximum;
     int count;
-    bool Useing;
+    bool Using;
     bool NowTracker;
     enum Option
     {
@@ -113,7 +113,7 @@ public sealed class WhiteHacker : RoleBase
             {
                 count++;
                 targetId = sourceVotedForId;
-                Useing = true;
+                Using = true;
                 Achievements.RpcCompleteAchievement(Player.PlayerId, 0, achievements[0]);
                 Utils.SendMessage(string.Format(GetString("Skill.WhiteHacker"), UtilsName.GetPlayerColor(PlayerCatch.GetPlayerById(sourceVotedForId), true), Maximum - count), Player.PlayerId);
                 SendRPC();
@@ -123,10 +123,10 @@ public sealed class WhiteHacker : RoleBase
     }
     public override void AfterMeetingTasks()
     {
-        if (Useing) return;
+        if (Using) return;
         targetId = 255;
     }
-    public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __) => Useing = false;
+    public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __) => Using = false;
     // 表示系の関数群
     public override string GetSuffix(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {

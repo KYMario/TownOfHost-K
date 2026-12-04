@@ -19,9 +19,9 @@ class Achievements
     public static Dictionary<string, List<Achievement>> AllPlayerAchievements = new();
     public static void RpcCompleteAchievement(byte playerid, int flug, int id)
     {
-        var acchievement = Achievement.AllAchievements.TryGetValue(id, out var ac) ? ac : null;
-        if (acchievement is not null)
-            RpcCompleteAchievement(playerid, flug, acchievement);
+        var achievement = Achievement.AllAchievements.TryGetValue(id, out var ac) ? ac : null;
+        if (achievement is not null)
+            RpcCompleteAchievement(playerid, flug, achievement);
     }
     public static void RpcCompleteAchievement(byte playerid, int flug, Achievement achievement, int addstate = 1)
     {
@@ -89,7 +89,7 @@ class Achievements
         var name = $"{achievement.id}_{key}";
         if (Translator.achievementMaps.TryGetValue(name, out var n))
         {
-            var text = n[Main.UseingJapanese ? 11 : 0];
+            var text = n[Main.UsingJapanese ? 11 : 0];
             switch (changetextflug)
             {
                 case 1: text = text.RemoveDeltext("<[^>]*?>", "???"); break;
@@ -179,7 +179,7 @@ public class Achievement
             Logger.Error($"{this.id}({role}-{id})が重複してます", "Achievement");
         }
     }
-    public Achievement(NomalAchievementType type, int id, int step, int states, int difficulty, bool IsHidden = false)
+    public Achievement(NormalAchievementType type, int id, int step, int states, int difficulty, bool IsHidden = false)
     {
         this.role = CustomRoles.NotAssigned;
         this.id = ((int)type + 1) * 100000 + id;
@@ -192,12 +192,12 @@ public class Achievement
         {
             Logger.Error($"{this.id}({role}-{id})が重複してます", "Achievement");
         }
-        NomalAchievement.achievements.Add(this.id, this);
-        if (!NomalAchievement.typeachievement.TryAdd(type, [this]))
+        NormalAchievement.achievements.Add(this.id, this);
+        if (!NormalAchievement.typeachievement.TryAdd(type, [this]))
         {
-            var list = NomalAchievement.typeachievement[type];
+            var list = NormalAchievement.typeachievement[type];
             list.Add(this);
-            NomalAchievement.typeachievement[type] = list;
+            NormalAchievement.typeachievement[type] = list;
         }
     }
     public void Updatestates(int addvalue = 1)

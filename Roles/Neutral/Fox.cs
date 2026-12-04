@@ -190,17 +190,17 @@ public sealed class Fox : RoleBase, ISystemTypeUpdateHook, IRoomTasker
     int? IRoomTasker.GetMaxTaskCount() => null;
     bool IRoomTasker.IsAssignRoomTask() => IsActiveNotice && !CompleteRoomTask && Player.IsAlive();
     void IRoomTasker.OnComplete(int completeroom) => SendRPC_CompleteRoom();
-    void IRoomTasker.ChangeRoom(PlainShipRoom TaskRoom) => SendRPC_ChengeRoom(TaskRoom);
+    void IRoomTasker.ChangeRoom(PlainShipRoom TaskRoom) => SendRPC_ChangeRoom(TaskRoom);
     public void SendRPC_CompleteRoom()
     {
         CompleteRoomTask = true;
         using var sender = CreateSender();
         sender.Writer.WritePacked((int)RPC_Types.CompleteRoom);
     }
-    public void SendRPC_ChengeRoom(PlainShipRoom TaskPSR)
+    public void SendRPC_ChangeRoom(PlainShipRoom TaskPSR)
     {
         using var sender = CreateSender();
-        sender.Writer.WritePacked((int)RPC_Types.ChengeRoom);
+        sender.Writer.WritePacked((int)RPC_Types.ChangeRoom);
         sender.Writer.Write((byte)TaskPSR.RoomId);
     }
     public override string MeetingAddMessage()
@@ -368,7 +368,7 @@ public sealed class Fox : RoleBase, ISystemTypeUpdateHook, IRoomTasker
         var iroomtasker = Player.GetRoleClass() is IRoomTasker roomTasker ? roomTasker : null;
         switch ((RPC_Types)reader.ReadPackedInt32())
         {
-            case RPC_Types.ChengeRoom:
+            case RPC_Types.ChangeRoom:
                 iroomtasker?.ReceiveRoom(Player.PlayerId, reader);
                 break;
             case RPC_Types.CompleteRoom:
@@ -384,7 +384,7 @@ public sealed class Fox : RoleBase, ISystemTypeUpdateHook, IRoomTasker
 
     enum RPC_Types
     {
-        ChengeRoom,
+        ChangeRoom,
         CompleteRoom,
         IsShowMyRole
     }

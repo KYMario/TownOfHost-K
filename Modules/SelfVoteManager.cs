@@ -75,7 +75,7 @@ namespace TownOfHost.Modules
 
         public enum AbilityVoteMode
         {
-            NomalVote,
+            NormalVote,
             SelfVote,
         }
     }

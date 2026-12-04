@@ -119,7 +119,7 @@ namespace TownOfHost
             }
             //変更点がない場合
             if (!(Options.CurrentGameMode == CustomGameMode.TaskBattle) &&
-                !Options.CommnTaskResetAssing.GetBool() && hasCommonTasks && NumCommonTasks == Main.NormalOptions.NumCommonTasks && NumLongTasks == Main.NormalOptions.NumLongTasks && NumShortTasks == Main.NormalOptions.NumShortTasks
+                !Options.CommnTaskResetAssign.GetBool() && hasCommonTasks && NumCommonTasks == Main.NormalOptions.NumCommonTasks && NumLongTasks == Main.NormalOptions.NumLongTasks && NumShortTasks == Main.NormalOptions.NumShortTasks
                 && !Options.UploadDataIsLongTask.GetBool())
             {
                 if (GameModeManager.IsStandardClass())
@@ -141,7 +141,7 @@ namespace TownOfHost
             //コモンタスクを割り当てる設定ならコモンタスク以外を削除
             //コモンタスクを割り当てない設定ならリストを空にする
             int defaultCommonTasksNum = Main.RealOptionsData.GetInt(Int32OptionNames.NumCommonTasks);
-            if (hasCommonTasks && !Options.CommnTaskResetAssing.GetBool() && Options.CurrentGameMode is not CustomGameMode.TaskBattle) TasksList.RemoveRange(defaultCommonTasksNum, TasksList.Count - defaultCommonTasksNum);
+            if (hasCommonTasks && !Options.CommnTaskResetAssign.GetBool() && Options.CurrentGameMode is not CustomGameMode.TaskBattle) TasksList.RemoveRange(defaultCommonTasksNum, TasksList.Count - defaultCommonTasksNum);
             else TasksList.Clear();
 
             //割り当て済みのタスクが入れられるHashSet
@@ -151,7 +151,7 @@ namespace TownOfHost
             int start2 = 0;
             int start3 = 0;
 
-            if ((Options.CommnTaskResetAssing.GetBool() && hasCommonTasks) || (!hasCommonTasks && (NumCommonTasks != start1 || taskTypeIds.Count == 0)) || Options.CurrentGameMode is CustomGameMode.TaskBattle)
+            if ((Options.CommnTaskResetAssign.GetBool() && hasCommonTasks) || (!hasCommonTasks && (NumCommonTasks != start1 || taskTypeIds.Count == 0)) || Options.CurrentGameMode is CustomGameMode.TaskBattle)
             {
                 //コモンの再割り当て
                 Il2CppSystem.Collections.Generic.List<NormalPlayerTask> CommnTasks = new();

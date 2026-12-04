@@ -46,7 +46,7 @@ class Faction
 
         foreach (var role in AddWinners)
         {
-            var option = BooleanOptionItem.Create(id++, "AssingroleType", true, TabGroup.Addons, false).SetSubRoleOptionItem(CustomRoles.Faction).SetEnabled(() => role.IsEnable());
+            var option = BooleanOptionItem.Create(id++, "AssignroleType", true, TabGroup.Addons, false).SetSubRoleOptionItem(CustomRoles.Faction).SetEnabled(() => role.IsEnable());
             option.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", UtilsRoleText.GetRoleColorAndtext(role) } };
 
             if (!OptionRole.TryAdd(role, option))
@@ -94,7 +94,7 @@ class Faction
         }
         return "";
     }
-    public static void AssingFaction()
+    public static void AssignFaction()
     {
         CustomRoleManager.MarkOthers.Add(GetMarkOthers);
         var chance = Options.GetRoleChance(CustomRoles.Faction);

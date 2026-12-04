@@ -119,7 +119,7 @@ namespace TownOfHost
                 GameVitalTimer -= Options.ReviveAddVital.GetFloat();
             }
         }
-        public static string GetAddminTimer(bool showmark = true)
+        public static string GetAdminTimer(bool showmark = true)
         {
             if (optTimeLimitAdmin == 0
             || (MapNames)Main.NormalOptions.MapId is MapNames.Fungle) return "";
@@ -659,7 +659,7 @@ namespace TownOfHost
     }
 
     [HarmonyPatch(typeof(MapCountOverlay), nameof(MapCountOverlay.Update))]
-    class CloseAddmin
+    class CloseAdmin
     {
         public static void Prefix(MapCountOverlay __instance)
         {

@@ -50,7 +50,7 @@ class PresetMenu
             OptionSaver.Save();
         });
 
-        var SetMenyRole = CreatePresetButton(GetString("SetMenyRole"), new Color32(255, 0, 40, byte.MaxValue), 2, () =>
+        var SetManyRole = CreatePresetButton(GetString("SetMenyRole"), new Color32(255, 0, 40, byte.MaxValue), 2, () =>
         {
             foreach (var roleopt in Options.CustomRoleSpawnChances)
             {

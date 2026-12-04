@@ -13,9 +13,9 @@ namespace TownOfHost.Roles.AddOns.Common
     /// <summary>
     /// 天邪鬼専用assign
     /// </summary>
-    public class AmanojakuAssing
+    public class AmanojakuAssign
     {
-        static Dictionary<CustomRoles, AmanojakuAssing> AllData = new();
+        static Dictionary<CustomRoles, AmanojakuAssign> AllData = new();
         public CustomRoles Role { get; private set; }
         public int IdStart { get; private set; }
         OptionItem CrewmateMaximum;
@@ -39,7 +39,7 @@ namespace TownOfHost.Roles.AddOns.Common
         };
         static readonly IEnumerable<CustomRoles> ValidRoles = CustomRolesHelper.AllRoles.Where(role => !InvalidRoles.Contains(role));
 
-        public AmanojakuAssing(int idStart, CustomRoles role, bool assignCrewmate, bool assignNeutral)
+        public AmanojakuAssign(int idStart, CustomRoles role, bool assignCrewmate, bool assignNeutral)
         {
             this.IdStart = idStart;
             this.Role = role;
@@ -49,7 +49,7 @@ namespace TownOfHost.Roles.AddOns.Common
                     .SetParent(CustomRoleSpawnChances[role]).SetParentRole(role)
                     .SetValueFormat(OptionFormat.Players);
                 CrewmateMaximum.ReplacementDictionary = new Dictionary<string, string> { { "%roleTypes%", Utils.ColorString(Palette.CrewmateBlue, GetString("TeamCrewmate")) } };
-                CrewmateAssignTarget = (AssignOptionItem)AssignOptionItem.Create(idStart++, "FixedRole", 0, TabGroup.Addons, false, crew: true, notassing: InvalidRoles)
+                CrewmateAssignTarget = (AssignOptionItem)AssignOptionItem.Create(idStart++, "FixedRole", 0, TabGroup.Addons, false, crew: true, notassign: InvalidRoles)
                     .SetParent(CrewmateMaximum).SetParentRole(role);
             }
 
@@ -59,17 +59,17 @@ namespace TownOfHost.Roles.AddOns.Common
                     .SetParent(CustomRoleSpawnChances[role]).SetParentRole(role)
                     .SetValueFormat(OptionFormat.Players);
                 NeutralMaximum.ReplacementDictionary = new Dictionary<string, string> { { "%roleTypes%", Utils.ColorString(Palette.AcceptedGreen, GetString("Neutral")) } };
-                NeutralAssignTarget = (AssignOptionItem)AssignOptionItem.Create(idStart++, "FixedRole", 0, TabGroup.Addons, false, neu: true, notassing: InvalidRoles)
+                NeutralAssignTarget = (AssignOptionItem)AssignOptionItem.Create(idStart++, "FixedRole", 0, TabGroup.Addons, false, neu: true, notassign: InvalidRoles)
                     .SetParent(NeutralMaximum).SetParentRole(role);
             }
 
             if (!AllData.ContainsKey(role)) AllData.Add(role, this);
-            else Logger.Warn("重複したCustomRolesを対象とするAmanojakuAssingが作成されました", "AmanojakuAssing");
+            else Logger.Warn("重複したCustomRolesを対象とするAmanojakuAssignが作成されました", "AmanojakuAssign");
         }
-        public static AmanojakuAssing Create(int idStart, CustomRoles role, bool assignCrewmate, bool assignNeutral)
+        public static AmanojakuAssign Create(int idStart, CustomRoles role, bool assignCrewmate, bool assignNeutral)
             => new(idStart, role, assignCrewmate, assignNeutral);
         ///<summary>
-        ///AmanojakuAssingが存在する属性を一括で割り当て
+        ///AmanojakuAssignが存在する属性を一括で割り当て
         ///</summary>
         public static void AssignAddOnsFromList()
         {
@@ -93,7 +93,7 @@ namespace TownOfHost.Roles.AddOns.Common
         ///<summary>
         ///アサインするプレイヤーのList
         ///</summary>
-        private static List<PlayerControl> AssignTargetList(AmanojakuAssing data)
+        private static List<PlayerControl> AssignTargetList(AmanojakuAssign data)
         {
             var rnd = IRandom.Instance;
             var candidates = new List<PlayerControl>();

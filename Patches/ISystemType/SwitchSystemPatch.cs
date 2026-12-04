@@ -74,12 +74,12 @@ public static class SwitchSystemUpdateSystemPatch
         // ExpectedSwitches: すべてONになっているときのスイッチの上下状態
         // ActualSwitches: 実際のスイッチの上下状態
         // 操作されたツマミについて，ExpectedとActualで同じならそのツマミは既に直ってる
-        bool IsDisturbancesSwitchs = (__instance.ActualSwitches & switchedKnob) == (__instance.ExpectedSwitches & switchedKnob);
+        bool IsDisturbancesSwitches = (__instance.ActualSwitches & switchedKnob) == (__instance.ExpectedSwitches & switchedKnob);
 
         // サボタージュによる破壊ではない && 配電盤を下げられなくするオプションがオン
-        if (IsDisturbancesSwitchs && Options.BlockDisturbancesToSwitches.GetBool()) return false;
+        if (IsDisturbancesSwitches && Options.BlockDisturbancesToSwitches.GetBool()) return false;
 
-        if (IsDisturbancesSwitchs is false)
+        if (IsDisturbancesSwitches is false)
         {
             foreach (var activeroleclass in CustomRoleManager.AllActiveRoles)
             {

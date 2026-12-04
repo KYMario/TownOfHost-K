@@ -128,7 +128,7 @@ public sealed class AmateurTeller : RoleBase, ISelfVoter
         if (maximum > count && Is(voter) && MyTaskState.HasCompletedEnoughCountOfTasks(cantaskcount) && (!Use))
         {
             var target = PlayerCatch.GetPlayerById(votedForId);
-            if (Votemode == AbilityVoteMode.NomalVote)
+            if (Votemode == AbilityVoteMode.NormalVote)
             {
                 if (Player.PlayerId == votedForId || votedForId == SkipId) return true;
                 UseTellAbility(votedForId);

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Hazel;
-using TownOfHost.Attributes;
 using TownOfHost.Roles;
 using TownOfHost.Roles.Core;
 using TownOfHost.Roles.Neutral;
@@ -23,10 +22,10 @@ class Lovers
     public static OptionItem OneLoveLoversrect;
     public static OptionItem LoverSetRole;
     public static AssignOptionItem LoversRole1;
-    public static OptionItem AssingImpostor;
-    public static OptionItem AssingMadmate;
-    public static OptionItem AssingCrewmate;
-    public static OptionItem AssingNeutral;
+    public static OptionItem AssignImpostor;
+    public static OptionItem AssignMadmate;
+    public static OptionItem AssignCrewmate;
+    public static OptionItem AssignNeutral;
     static CustomRoles[] remove =
     {
         CustomRoles.Limiter,
@@ -39,14 +38,14 @@ class Lovers
     public static void SetLoversOptions()
     {
         SetupRoleOptions(19900, TabGroup.Combinations, CustomRoles.OneLove, new(1, 1, 1));
-        AssingImpostor = BooleanOptionItem.Create(20009, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
-        AssingMadmate = BooleanOptionItem.Create(20010, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
-        AssingCrewmate = BooleanOptionItem.Create(20011, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
-        AssingNeutral = BooleanOptionItem.Create(20012, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
-        AssingImpostor.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("TeamImpostor")) } };
-        AssingMadmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("Madmate")) } };
-        AssingCrewmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.CrewmateBlue, Translator.GetString("TeamCrewmate")) } };
-        AssingNeutral.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.AcceptedGreen, Translator.GetString("Neutral")) } };
+        AssignImpostor = BooleanOptionItem.Create(20009, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
+        AssignMadmate = BooleanOptionItem.Create(20010, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
+        AssignCrewmate = BooleanOptionItem.Create(20011, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
+        AssignNeutral = BooleanOptionItem.Create(20012, "AssingroleType", true, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove).SetEnabled(() => !LoversRole1.GetBool());
+        AssignImpostor.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("TeamImpostor")) } };
+        AssignMadmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.ImpostorRed, Translator.GetString("Madmate")) } };
+        AssignCrewmate.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.CrewmateBlue, Translator.GetString("TeamCrewmate")) } };
+        AssignNeutral.ReplacementDictionary = new Dictionary<string, string> { { "%roletype%", Utils.ColorString(Palette.AcceptedGreen, Translator.GetString("Neutral")) } };
         LoverSetRole = BooleanOptionItem.Create(20007, "FixedRole", false, TabGroup.Combinations, false).SetParent(CustomRoleSpawnChances[CustomRoles.OneLove]).SetParentRole(CustomRoles.OneLove);
         LoversRole1 = (AssignOptionItem)AssignOptionItem.Create(20008, "FixedRole", 0, TabGroup.Combinations, false, true, true, true, true, false, remove).SetParent(LoverSetRole).SetParentRole(CustomRoles.OneLove);
         ObjectOptionitem.Create(20099, "AddonOption", true, "", TabGroup.Combinations).SetOptionName(() => "Role Option").SetSubRoleOptionItem(CustomRoles.OneLove);
@@ -107,53 +106,53 @@ class Lovers
             allPlayers.Add(player);
         }
 
-        ColorLovers.Alldatas.Do(data => data.Value.AssingSetRole());
-        ColorLovers.Alldatas.Do(data => data.Value.AssingOther());
-        ColorLovers.Alldatas.Do(data => data.Value.AssingCheck());
+        ColorLovers.Alldatas.Do(data => data.Value.AssignSetRole());
+        ColorLovers.Alldatas.Do(data => data.Value.AssignOther());
+        ColorLovers.Alldatas.Do(data => data.Value.AssignCheck());
 
         allPlayers = allPlayers.Where(x => !x.IsLovers()).ToList();
         if (CustomRoles.OneLove.IsPresent())
         {
-            List<PlayerControl> AssingTarget = new();
+            List<PlayerControl> AssignTarget = new();
             foreach (var pc in allPlayers)
             {
                 if (pc.IsLovers()) continue;
                 if (remove.Contains(pc.GetCustomRole())) continue;
 
-                if (!AssingImpostor.GetBool() && !AssingMadmate.GetBool() && !AssingCrewmate.GetBool() && !AssingNeutral.GetBool())
+                if (!AssignImpostor.GetBool() && !AssignMadmate.GetBool() && !AssignCrewmate.GetBool() && !AssignNeutral.GetBool())
                 { }
                 else
                 {
                     var team = pc.GetCustomRole().GetCustomRoleTypes();
                     switch (team)
                     {
-                        case CustomRoleTypes.Crewmate: if (!AssingCrewmate.GetBool()) continue; break;
-                        case CustomRoleTypes.Impostor: if (!AssingImpostor.GetBool()) continue; break;
-                        case CustomRoleTypes.Neutral: if (!AssingNeutral.GetBool()) continue; break;
-                        case CustomRoleTypes.Madmate: if (!AssingMadmate.GetBool()) continue; break;
+                        case CustomRoleTypes.Crewmate: if (!AssignCrewmate.GetBool()) continue; break;
+                        case CustomRoleTypes.Impostor: if (!AssignImpostor.GetBool()) continue; break;
+                        case CustomRoleTypes.Neutral: if (!AssignNeutral.GetBool()) continue; break;
+                        case CustomRoleTypes.Madmate: if (!AssignMadmate.GetBool()) continue; break;
                     }
                 }
-                AssingTarget.Add(pc);
+                AssignTarget.Add(pc);
             }
 
-            var count = Math.Clamp(RawCount, 0, AssingTarget.Count);
-            if (RawCount == -1) count = Math.Clamp(CustomRoles.OneLove.GetRealCount(), 0, AssingTarget.Count);
+            var count = Math.Clamp(RawCount, 0, AssignTarget.Count);
+            if (RawCount == -1) count = Math.Clamp(CustomRoles.OneLove.GetRealCount(), 0, AssignTarget.Count);
             var assind = false;
-            if (AssingTarget.Count < 2) return;//2人居ない時は返す。
+            if (AssignTarget.Count < 2) return;//2人居ない時は返す。
             if (count <= 0) return;
-            var player = AssingTarget[rand.Next(0, AssingTarget.Count)];//片思いしてる人
+            var player = AssignTarget[rand.Next(0, AssignTarget.Count)];//片思いしてる人
             for (var i = 0; i < 2; i++)
             {
                 if (assind)
                 {
                     var doubleOneLove = false;
                     var chance = rand.Next(0, 100);
-                    var target = AssingTarget[rand.Next(0, AssingTarget.Count)];//片思いされてる人
+                    var target = AssignTarget[rand.Next(0, AssignTarget.Count)];//片思いされてる人
                     if (chance <= OneLoveLoversrect.GetInt())
                     {
                         HaveLoverDontTaskPlayers.Add(target.PlayerId);
                         doubleOneLove = true;
-                        AssingTarget.Remove(target);
+                        AssignTarget.Remove(target);
                         PlayerState.GetByPlayerId(target.PlayerId).SetSubRole(CustomRoles.OneLove);
                         Logger.Info("両想いだったって！" + target?.Data?.GetLogPlayerName() + " = " + target.GetCustomRole().ToString() + " + " + CustomRoles.OneLove.ToString(), "AssignLovers");
                     }
@@ -163,7 +162,7 @@ class Lovers
                     break;
                 }
                 assind = true;
-                AssingTarget.Remove(player);
+                AssignTarget.Remove(player);
                 HaveLoverDontTaskPlayers.Add(player.PlayerId);
                 PlayerState.GetByPlayerId(player.PlayerId).SetSubRole(CustomRoles.OneLove);
                 Logger.Info("役職設定:" + player?.Data?.GetLogPlayerName() + " = " + player.GetCustomRole().ToString() + " + " + CustomRoles.OneLove.ToString(), "AssignLovers");

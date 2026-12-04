@@ -696,7 +696,7 @@ namespace TownOfHost
                 Balancer.AfterMeetingReset();
                 if (!Options.firstturnmeeting || !MeetingStates.First)
                 {
-                    Amanojaku.Assign();
+                    Amanojaku.Assing();
                     if (Amnesia.OptionCanRealizeDay.GetBool() && Amnesia.OptionRealizeDayCount.GetInt() <= UtilsGameLog.day)
                     {
                         foreach (var pc in PlayerCatch.AllPlayerControls)

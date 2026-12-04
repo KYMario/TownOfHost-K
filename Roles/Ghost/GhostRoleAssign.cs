@@ -9,16 +9,16 @@ using TownOfHost.Roles.Crewmate;
 
 namespace TownOfHost.Roles.Ghost
 {
-    public class GhostRoleAssingData
+    public class GhostRoleAssignData
     {
-        public static Dictionary<CustomRoles, GhostRoleAssingData> AllData = new();
-        public static Dictionary<CustomRoles, int> GhostAssingCount = new();
+        public static Dictionary<CustomRoles, GhostRoleAssignData> AllData = new();
+        public static Dictionary<CustomRoles, int> GhostAssignCount = new();
         public CustomRoles Role { get; private set; }
         public CustomRoleTypes RoleType { get; private set; }
         public CustomRoleTypes SubRoleType { get; set; }
         public int IdStart { get; private set; }
 
-        public GhostRoleAssingData(int idStart, CustomRoles role, CustomRoleTypes roleTypes, CustomRoleTypes k)
+        public GhostRoleAssignData(int idStart, CustomRoles role, CustomRoleTypes roleTypes, CustomRoleTypes k)
         {
             IdStart = idStart;
             Role = role;
@@ -26,7 +26,7 @@ namespace TownOfHost.Roles.Ghost
             SubRoleType = k;
 
             if (!AllData.ContainsKey(role)) AllData.Add(role, this);
-            else Logger.Warn("重複したCustomRolesを対象とするGhostRoleAssingDataが作成されました", "GhostRoleAssingData");
+            else Logger.Warn("重複したCustomRolesを対象とするGhostRoleAssigmDataが作成されました", "GhostRoleAssignData");
         }
         /// <summary>
         /// 幽霊役職のアサイン
@@ -36,7 +36,7 @@ namespace TownOfHost.Roles.Ghost
         /// <param name="roleTypes">配布する陣営</param>
         /// <param name="kottinimofuyo">配布陣営その二</param>
         /// <returns></returns>
-        public static GhostRoleAssingData Create(int idStart, CustomRoles role, CustomRoleTypes roleTypes, CustomRoleTypes kottinimofuyo) => new(idStart, role, roleTypes, kottinimofuyo);
+        public static GhostRoleAssignData Create(int idStart, CustomRoles role, CustomRoleTypes roleTypes, CustomRoleTypes kottinimofuyo) => new(idStart, role, roleTypes, kottinimofuyo);
 
         /// <summary>
         /// 幽霊役職のアサイン
@@ -45,9 +45,9 @@ namespace TownOfHost.Roles.Ghost
         /// <param name="role">配布役職</param>
         /// <param name="roleTypes">配布する陣営</param>
         /// <returns></returns>
-        public static GhostRoleAssingData Create(int idStart, CustomRoles role, CustomRoleTypes roleTypes) => new(idStart, role, roleTypes, roleTypes);
+        public static GhostRoleAssignData Create(int idStart, CustomRoles role, CustomRoleTypes roleTypes) => new(idStart, role, roleTypes, roleTypes);
         ///<summary>
-        ///GhostRoleAssingDataが存在する幽霊役職を一括で割り当て
+        ///GhostRoleAssignDataが存在する幽霊役職を一括で割り当て
         ///</summary>
         public static void AssignAddOnsFromList(bool IsDead = false)
         {
@@ -60,8 +60,8 @@ namespace TownOfHost.Roles.Ghost
 
                 foreach (var pc in assignTargetList)
                 {
-                    if (GhostAssingCount[data.Role] >= data.Role.GetRealCount()) continue;
-                    GhostAssingCount[data.Role]++;
+                    if (GhostAssignCount[data.Role] >= data.Role.GetRealCount()) continue;
+                    GhostAssignCount[data.Role]++;
 
                     if (!Utils.RoleSendList.Contains(pc.PlayerId))
                         Utils.RoleSendList.Add(pc.PlayerId);
@@ -77,7 +77,7 @@ namespace TownOfHost.Roles.Ghost
                         AmongUsClient.Instance.FinishRpcImmediately(writer);
                     }
 
-                    Logger.Info("役職設定:" + pc?.Data?.GetLogPlayerName() + " = " + pc.GetCustomRole().ToString() + " + " + role.ToString(), "GhostRoleAssingData");
+                    Logger.Info("役職設定:" + pc?.Data?.GetLogPlayerName() + " = " + pc.GetCustomRole().ToString() + " + " + role.ToString(), "GhostRoleAssigmData");
 
                     UtilsGameLog.AddGameLog($"{role}", string.Format(GetString("GhostRole.log"), UtilsName.GetPlayerColor(pc), Utils.ColorString(UtilsRoleText.GetRoleColor(role), UtilsRoleText.GetRoleName(role))));
                     UtilsGameLog.LastLogRole[pc.PlayerId] += $"<size=45%>=> {Utils.ColorString(UtilsRoleText.GetRoleColor(role), UtilsRoleText.GetRoleName(role))}</size>";
@@ -125,16 +125,16 @@ namespace TownOfHost.Roles.Ghost
         ///<summary>
         ///アサインするプレイヤーのList
         ///</summary>
-        private static List<PlayerControl> AssignTargetList(GhostRoleAssingData data)
+        private static List<PlayerControl> AssignTargetList(GhostRoleAssignData data)
         {
             var rnd = IRandom.Instance;
             var candidates = new List<PlayerControl>();
             var AP = new List<PlayerControl>(PlayerCatch.AllPlayerControls.Where(x => !x.IsGhostRole() && !x.IsAlive() && (x.Is(data.RoleType) || x.Is(data.SubRoleType)) && !x.CanUseSabotageButton()));
             var APcount = AP.Count;
 
-            if (!GhostAssingCount.ContainsKey(data.Role))//データ内なら0
+            if (!GhostAssignCount.ContainsKey(data.Role))//データ内なら0
             {
-                GhostAssingCount[data.Role] = 0;
+                GhostAssignCount[data.Role] = 0;
             }
 
             for (var i = 0; i < APcount; i++)

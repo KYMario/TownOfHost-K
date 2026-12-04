@@ -21,7 +21,7 @@ public sealed class Decrescendo : RoleBase, IImpostor
             OptionSort: (8, 2),
             Desc: () =>
             {
-                var killcool = OptionNomalKillCool.GetFloat();
+                var killcool = OptionNormalKillCool.GetFloat();
                 var killx = OptionKillCoolx.GetFloat();
                 var visiondesc = "";
                 if (OptionDecVision.GetBool())
@@ -42,11 +42,11 @@ public sealed class Decrescendo : RoleBase, IImpostor
     {
         KillCount = 0;
         Decrescending = false;
-        NowKillCool = OptionNomalKillCool.GetFloat();
+        NowKillCool = OptionNormalKillCool.GetFloat();
         NowVision = Main.DefaultImpostorVision;
     }
     public bool CanBeLastImpostor { get; } = false;
-    static OptionItem OptionNomalKillCool;//通常キルク
+    static OptionItem OptionNormalKillCool;//通常キルク
     static OptionItem OptionMaxKillCool;//最大キルク
     static OptionItem OptionKillCoolx;//倍率
     static OptionItem OptionDecVision;//視野変更するか
@@ -72,7 +72,7 @@ public sealed class Decrescendo : RoleBase, IImpostor
     static void SetupOptionItem()
     {
         OptionDecKillcount = IntegerOptionItem.Create(RoleInfo, 10, OptionName.DecrescendoDecKillCount, new(0, 15, 1), 3, false);
-        OptionNomalKillCool = FloatOptionItem.Create(RoleInfo, 11, GeneralOption.KillCooldown, new(0, 180, 0.5f), 25, false).SetValueFormat(OptionFormat.Seconds);
+        OptionNormalKillCool = FloatOptionItem.Create(RoleInfo, 11, GeneralOption.KillCooldown, new(0, 180, 0.5f), 25, false).SetValueFormat(OptionFormat.Seconds);
         OptionKillCoolx = FloatOptionItem.Create(RoleInfo, 12, OptionName.DecrescendoKillCoolx, new(1, 2, 0.05f), 1.25f, false).SetValueFormat(OptionFormat.Multiplier);
         OptionMaxKillCool = FloatOptionItem.Create(RoleInfo, 13, OptionName.DecrescendoMaxKillcooldown, new(0, 180, 0.5f), 60, false).SetValueFormat(OptionFormat.Seconds);
         OptionDecVision = BooleanOptionItem.Create(RoleInfo, 14, OptionName.DecrescendoDecVision, true, false);
@@ -83,7 +83,7 @@ public sealed class Decrescendo : RoleBase, IImpostor
     public float CalculateKillCooldown()
     {
         //弱化前なら通常
-        if (!Decrescending) return OptionNomalKillCool.GetFloat();
+        if (!Decrescending) return OptionNormalKillCool.GetFloat();
         return NowKillCool;
     }
     public void OnMurderPlayerAsKiller(MurderInfo info)

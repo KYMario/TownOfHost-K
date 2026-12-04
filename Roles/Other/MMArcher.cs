@@ -35,7 +35,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
     {
     }
     Vector2 ArrowPosition; Vector2 ArrowLastPos; Vector2 PlayerPosition;
-    bool IsUseing; float timer;
+    bool IsUsing; float timer;
     bool IsSetting;
     public bool IsPromotioned;
 
@@ -67,7 +67,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
         ArrowPosition = Vector2.zero;
         PlayerPosition = Vector2.zero;
         ArrowLastPos = Vector2.zero;
-        IsUseing = false;
+        IsUsing = false;
         IsPromotioned = false;
         IsSetting = false;
         timer = 0;
@@ -94,7 +94,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
         AdjustKillCooldown = true;
         ResetCooldown = true;
 
-        if (IsUseing || !Player.IsAlive()) return;
+        if (IsUsing || !Player.IsAlive()) return;
         if (IsSetting)
         {
             ResetCooldown = true;
@@ -112,7 +112,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
             }
             ArrowPosition *= -1;
             ArrowLastPos = PlayerPosition + new Vector2(0, 0.3f);
-            IsUseing = true;
+            IsUsing = true;
             SendRpc();
             UtilsNotifyRoles.NotifyRoles(OnlyMeName: true);
             Player.SetKillCooldown(force: true);
@@ -133,7 +133,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
 
     public override void OnFixedUpdate(PlayerControl player)
     {
-        if (AmongUsClient.Instance.AmHost is false || (!IsUseing && !IsSetting) || !Player.IsAlive()) return;
+        if (AmongUsClient.Instance.AmHost is false || (!IsUsing && !IsSetting) || !Player.IsAlive()) return;
 
         if (IsSetting)
         {
@@ -155,14 +155,14 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
                 }
                 ArrowPosition *= -1;
                 ArrowLastPos = PlayerPosition;
-                IsUseing = true;
+                IsUsing = true;
                 SendRpc();
                 UtilsNotifyRoles.NotifyRoles(OnlyMeName: true);
                 Player.SetKillCooldown(force: true);
             }
             return;
         }
-        if (IsUseing)
+        if (IsUsing)
         {
             timer += Time.fixedDeltaTime;
             if (timer <= LostArrowtimer)
@@ -249,7 +249,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
     {
         ArrowPosition = Vector2.zero;
         PlayerPosition = Vector2.zero;
-        IsUseing = false;
+        IsUsing = false;
         IsSetting = false;
         timer = 0;
         SendRpc();
@@ -258,14 +258,14 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
     void SendRpc()
     {
         using var sender = CreateSender();
-        sender.Writer.Write(IsUseing);
+        sender.Writer.Write(IsUsing);
         sender.Writer.Write(IsSetting);
         sender.Writer.Write(Arrowtime is null ? -1 : Arrowtime.Value);
     }
 
     public override void ReceiveRPC(MessageReader reader)
     {
-        IsUseing = reader.ReadBoolean();
+        IsUsing = reader.ReadBoolean();
         IsSetting = reader.ReadBoolean();
         var time = reader.ReadInt32();
         Arrowtime = time is -1 ? null : time;
@@ -278,7 +278,7 @@ public sealed class MMArcher : RoleBase, IKiller, IUsePhantomButton
         seen ??= seer;
         if (!Player.IsAlive() || isForMeeting || Arrowtime is 0) return "";
 
-        if (IsUseing) return $"{(isForHud ? "" : "<size=60%>")}<#8cffff>{GetString("ArcherLower_ArrowActive")}</size>\n";
+        if (IsUsing) return $"{(isForHud ? "" : "<size=60%>")}<#8cffff>{GetString("ArcherLower_ArrowActive")}</size>\n";
         return $"{(isForHud ? "" : "<size=60%>")}<#8cffff>{(IsSetting ? GetString("ArcherLower_SetBow") : GetString("ArcherLower_Phantom"))}</color></size>\n";
     }
 

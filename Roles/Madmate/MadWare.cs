@@ -40,7 +40,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         RemoveSabotageCooldown = 0;
         IsKnowImposotr = false;
         CanUseAddon = false;
-        MyfixAmout = byte.MaxValue;
+        MyfixAmount = byte.MaxValue;
     }
     static bool canSeeKillFlash, canSeeDeathReason;
     static float ventCooldown, inventmaxtime;
@@ -61,7 +61,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         MadWareRemoveSabotageCooldown, MadWareRemoveSabotagePoint
     }
 
-    byte MyfixAmout;
+    byte MyfixAmount;
     int HavePoint;
     public static float RemoveSabotageCooldown;
     private static void SetupOptionItem()
@@ -97,8 +97,8 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
 
         if (player.PlayerId == Player.PlayerId)
         {
-            MyfixAmout = amount;
-            Logger.Info($"{player.PlayerId},Fix: {MyfixAmout}", "MadWare");
+            MyfixAmount = amount;
+            Logger.Info($"{player.PlayerId},Fix: {MyfixAmount}", "MadWare");
         }/* 別の人が修復した判定が来たら消すのも考えたが2人同時で修復などで検知できなさそう。
         else if (MyfixAmout == amount)
         {
@@ -111,7 +111,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     {
         if (AmongUsClient.Instance.AmHost is false) return;
         // 解除している & 会議による解除でない
-        if (MyfixAmout is not byte.MaxValue && !GameStates.CalledMeeting)
+        if (MyfixAmount is not byte.MaxValue && !GameStates.CalledMeeting)
         {
             var oldpoint = HavePoint;
             switch (systemType)
@@ -137,7 +137,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
                 SendRpc();
             }
         }
-        MyfixAmout = byte.MaxValue;
+        MyfixAmount = byte.MaxValue;
     }
 
     void CheckAbilityRelese(int oldpoint)

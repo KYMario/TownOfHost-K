@@ -82,7 +82,7 @@ class RoleInfoShower
                         , "", Color.white, 2, TextAlignmentOptions.TopLeft, true, CustomBackground.transform);
                         achievementtext.transform.localPosition = new(-0.4f, 2.55f, -50);
                         achievementtext.transform.localScale = new(0.5f, 1f, 1);
-                        (int comp, int all) nomal = (0, 0);
+                        (int comp, int all) normal = (0, 0);
                         (int comp, int all) Rare = (0, 0);
                         (int comp, int all) SRare = (0, 0);
                         (int comp, int all) URare = (0, 0);
@@ -92,8 +92,8 @@ class RoleInfoShower
                             switch (achi.Difficulty)
                             {
                                 case 0:
-                                    nomal.comp += achi.IsCompleted ? 1 : 0;
-                                    nomal.all++;
+                                    normal.comp += achi.IsCompleted ? 1 : 0;
+                                    normal.all++;
                                     break;
                                 case 1:
                                     Rare.comp += achi.IsCompleted ? 1 : 0;
@@ -111,7 +111,7 @@ class RoleInfoShower
                             All.all++;
                             All.comp += achi.IsCompleted ? 1 : 0;
                         }
-                        achievementtext.text = $"{GetString("Achievement")}:<#674020>◎</color>{nomal.comp}/{nomal.all} <#aacbf7>◆</color>{Rare.comp}/{Rare.all} "
+                        achievementtext.text = $"{GetString("Achievement")}:<#674020>◎</color>{normal.comp}/{normal.all} <#aacbf7>◆</color>{Rare.comp}/{Rare.all} "
                         + $"<#ffea4e>★</color>{SRare.comp}/{SRare.all}  <#17f7aa>ф</color>{URare.comp}/{URare.all}  All:{All.comp}/{All.all}";
 
                         var pilldown = Object.Instantiate(mouseMoveToggle, CustomBackground.transform);
@@ -415,7 +415,7 @@ class RoleInfoShower
                                         }
                                         else
                                         {
-                                            title += $"～{(Main.UseingJapanese ? "隠し実績..." : "Hide Achievement")}～</color>";
+                                            title += $"～{(Main.UsingJapanese ? "隠し実績..." : "Hide Achievement")}～</color>";
                                             if (achievement.step > 1) title += $"   ({achievement.states}/{achievement.step})";
                                             title += $"<size=50%>\n<#cccccc>{Achievements.GetAchievementNames(achievement, "Constraint", 1)}</color></size>";
                                         }
@@ -453,7 +453,7 @@ class RoleInfoShower
                             buttons.Add(customrole, ToggleButton.gameObject);
                             numItems++;
                         }
-                        foreach (var type in EnumHelper.GetAllValues<NomalAchievementType>())
+                        foreach (var type in EnumHelper.GetAllValues<NormalAchievementType>())
                         {
                             // ボタン生成
                             var ToggleButton = Object.Instantiate(mouseMoveToggle, Scrollbargameobject.GetComponentInParent<Scroller>().Inner.transform);
@@ -481,7 +481,7 @@ class RoleInfoShower
                                     RoleInfo.transform.localScale = new(0.5f, 1f, 1);
                                 }
                                 {
-                                    var AllAchievements = NomalAchievement.typeachievement[type];
+                                    var AllAchievements = NormalAchievement.typeachievement[type];
                                     var text = "<line-height=130%>";
                                     AchievementText = "";
                                     (float c, float a) d = (0, 0);
@@ -521,7 +521,7 @@ class RoleInfoShower
                                         }
                                         else
                                         {
-                                            title += $"～{(Main.UseingJapanese ? "隠し実績..." : "Hide Achievement")}～</color>";
+                                            title += $"～{(Main.UsingJapanese ? "隠し実績..." : "Hide Achievement")}～</color>";
                                             if (achievement.step > 1) title += $"   ({achievement.states}/{achievement.step})";
                                             constraint = Achievements.GetAchievementNames(achievement, "Constraint", 1);
                                             if (constraint is not "") title += $"<size=25%>\n<#cccccc>{constraint}</color></size>";

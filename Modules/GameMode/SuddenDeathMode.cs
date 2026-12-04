@@ -79,52 +79,52 @@ namespace TownOfHost.Modules
             {
                 TeamReset();
                 var teammax = SuddenTeamMaxPlayers.GetInt();
-                List<PlayerControl> Assing = new();
-                PlayerCatch.AllAlivePlayerControls.DoIf(p => !p.Is(CustomRoles.GM), p => Assing.Add(p));
+                List<PlayerControl> Assign = new();
+                PlayerCatch.AllAlivePlayerControls.DoIf(p => !p.Is(CustomRoles.GM), p => Assign.Add(p));
 
                 for (var i = 0; i < teammax; i++)
                 {
-                    if (Assing.Count() == 0) break;
-                    var chance = IRandom.Instance.Next(Assing.Count());
-                    var pc = Assing[chance];
+                    if (Assign.Count() == 0) break;
+                    var chance = IRandom.Instance.Next(Assign.Count());
+                    var pc = Assign[chance];
                     TeamRed.Add(pc.PlayerId);
-                    Assing.RemoveAt(chance);
+                    Assign.RemoveAt(chance);
                     Logger.Info($"{pc?.Data?.GetLogPlayerName() ?? "?"} => red", "SuddenDeathTeam");
                 }
                 for (var i = 0; i < teammax; i++)
                 {
-                    if (Assing.Count() == 0) break;
-                    var chance = IRandom.Instance.Next(Assing.Count());
-                    var pc = Assing[chance];
+                    if (Assign.Count() == 0) break;
+                    var chance = IRandom.Instance.Next(Assign.Count());
+                    var pc = Assign[chance];
                     TeamBlue.Add(pc.PlayerId);
-                    Assing.RemoveAt(chance);
+                    Assign.RemoveAt(chance);
                     Logger.Info($"{pc?.Data?.GetLogPlayerName() ?? "?"} => Blue", "SuddenDeathTeam");
                 }
                 for (var i = 0; i < teammax; i++)
                 {
-                    if (Assing.Count() == 0 || !SuddenAddTeamYellow.GetBool()) break;
-                    var chance = IRandom.Instance.Next(Assing.Count());
-                    var pc = Assing[chance];
+                    if (Assign.Count() == 0 || !SuddenAddTeamYellow.GetBool()) break;
+                    var chance = IRandom.Instance.Next(Assign.Count());
+                    var pc = Assign[chance];
                     TeamYellow.Add(pc.PlayerId);
-                    Assing.RemoveAt(chance);
+                    Assign.RemoveAt(chance);
                     Logger.Info($"{pc?.Data?.GetLogPlayerName() ?? "?"} => Yellow", "SuddenDeathTeam");
                 }
                 for (var i = 0; i < teammax; i++)
                 {
-                    if (Assing.Count() == 0 || !SuddenAddTeamGreen.GetBool()) break;
-                    var chance = IRandom.Instance.Next(Assing.Count());
-                    var pc = Assing[chance];
+                    if (Assign.Count() == 0 || !SuddenAddTeamGreen.GetBool()) break;
+                    var chance = IRandom.Instance.Next(Assign.Count());
+                    var pc = Assign[chance];
                     TeamGreen.Add(pc.PlayerId);
-                    Assing.RemoveAt(chance);
+                    Assign.RemoveAt(chance);
                     Logger.Info($"{pc?.Data?.GetLogPlayerName() ?? "?"} => Green", "SuddenDeathTeam");
                 }
                 for (var i = 0; i < teammax; i++)
                 {
-                    if (Assing.Count() == 0 || !SuddenAddTeamPurple.GetBool()) break;
-                    var chance = IRandom.Instance.Next(Assing.Count());
-                    var pc = Assing[chance];
+                    if (Assign.Count() == 0 || !SuddenAddTeamPurple.GetBool()) break;
+                    var chance = IRandom.Instance.Next(Assign.Count());
+                    var pc = Assign[chance];
                     TeamPurple.Add(pc.PlayerId);
-                    Assing.RemoveAt(chance);
+                    Assign.RemoveAt(chance);
                     Logger.Info($"{pc?.Data?.GetLogPlayerName() ?? "?"} => Purple", "SuddenDeathTeam");
                 }
             }

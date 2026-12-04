@@ -57,7 +57,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         CustomRoleManager.OnFixedUpdateOthers.Add(OnFixedUpdateOthers);
         CustomRoleManager.MarkOthers.Add(GetMarkOthers);
         InsiderCansee.Clear();
-        NameAddmin.Clear();
+        NameAdmin.Clear();
     }
     public override void Add()
     {
@@ -71,7 +71,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         Count = 0;
         Remotekillertarget = 111;
         InsiderCansee.Clear();
-        NameAddmin.Clear();
+        NameAdmin.Clear();
         Aliens.Add(this);
         IsDead = false;
         if (FirstAbility.GetBool()) AfterMeetingTasks();
@@ -99,7 +99,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         if (!AmongUsClient.Instance.AmHost) return;
         if (AddOns.Common.Amnesia.CheckAbilityreturn(Player)) return;
         Remotekillertarget = 111;
-        NameAddmin.Clear();
+        NameAdmin.Clear();
         Puppets.Clear();
         PuppetCooltime.Clear();
         SendRPC(byte.MaxValue, 0);
@@ -149,7 +149,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
                 }
                 messagebuilder.Append(builder);
                 messagebuilder.Append('\n');
-                NameAddmin.Add(list[index].PlayerId, builder.ToString());
+                NameAdmin.Add(list[index].PlayerId, builder.ToString());
 
                 builder.Clear();
                 index++;
@@ -193,10 +193,10 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         int Count = RateVampire + RateEvilHacker + RateLimiter + RatePuppeteer
                     + RateStealth + RateRemotekiller + RateNotifier + RateTimeThief
                     + RateTairo + RateMayor + RateMole + RateProgresskiller + RateNekokabocha + RateInsider
-                    + RatePenguin + RateComebaker + RateNomal;
+                    + RatePenguin + RateComebaker + RateNormal;
         int chance = IRandom.Instance.Next(1, Count);
         //ランダム
-        ChengeMode(chance);
+        ChangeMode(chance);
     }
     #endregion
     #region Kill
@@ -634,7 +634,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         var text = "";
         if (isForMeeting)
         {
-            if (!NameAddmin.TryGetValue(seen.PlayerId, out var Admin)) return "";
+            if (!NameAdmin.TryGetValue(seen.PlayerId, out var Admin)) return "";
             text = "<color=#8cffff><size=1.5>" + Admin + "</color></size>";
         }
         if (seer != Player || seen != Player)
@@ -965,7 +965,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
 
         return size + "<color=#ff1919>mode:？</color></size>";
     }
-    void ChengeMode(int chance)
+    void ChangeMode(int chance)
     {
         if (chance <= RateVampire)
         {
@@ -1071,7 +1071,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         RateVampire = OptionModeVampire.GetInt();
         RateEvilHacker = OptionModeEvilHacker.GetInt();
         RateLimiter = OptionModeLimiter.GetInt();
-        RateNomal = OptionModeNomal.GetInt();
+        RateNormal = OptionModeNormal.GetInt();
         RatePuppeteer = OptionModePuppeteer.GetInt();
         RateStealth = OptionModeStealth.GetInt();
         RateRemotekiller = OptionModeRemotekiller.GetInt();
@@ -1123,15 +1123,15 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
     //イビルハッカー
     static OptionItem OptionModeEvilHacker;
     static int RateEvilHacker;
-    static Dictionary<byte, string> NameAddmin = new();
+    static Dictionary<byte, string> NameAdmin = new();
     //リミッター
     static OptionItem OptionModeLimiter;
     static OptionItem Optionblastrange;
     static int RateLimiter;
     static float Limiterblastrange;
     //ノーマル
-    static OptionItem OptionModeNomal;
-    static int RateNomal;
+    static OptionItem OptionModeNormal;
+    static int RateNormal;
     //パペッティア
     static OptionItem PuppetCool;
     static Dictionary<byte, float> PuppetCooltime = new(15);
@@ -1313,7 +1313,7 @@ public sealed class JackalAlien : RoleBase, IMeetingTimeAlterable, ILNKiller, IS
         OptionAbductTimerLimit = FloatOptionItem.Create(RoleInfo, 51, OptionName.PenguinAbductTimerLimit, new(5f, 100f, 1f), 10f, false, OptionModePenguin).SetValueFormat(OptionFormat.Seconds);
         OptionMeetingKill = BooleanOptionItem.Create(RoleInfo, 52, OptionName.PenguinMeetingKill, false, false, OptionModePenguin);
         OptionModeComebaker = FloatOptionItem.Create(RoleInfo, 54, OptionName.AlienCComebacker, new(0, 100, 5), 100, false).SetValueFormat(OptionFormat.Percent);
-        OptionModeNomal = FloatOptionItem.Create(RoleInfo, 8, OptionName.AlienCNomal, new(0, 100, 5), 100, false).SetValueFormat(OptionFormat.Percent);
+        OptionModeNormal = FloatOptionItem.Create(RoleInfo, 8, OptionName.AlienCNomal, new(0, 100, 5), 100, false).SetValueFormat(OptionFormat.Percent);
         ObjectOptionitem.Create(RoleInfo, 99, "AddonOption", true, null).SetOptionName(() => "Sidekick Setting");
         RoleAddAddons.Create(RoleInfo, 100, NeutralKiller: true);
     }

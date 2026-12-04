@@ -7,20 +7,20 @@ namespace TownOfHost.Roles.Ghost
 {
     public class GhostRumour
     {
-        static GhostRoleAssingData Data;
+        static GhostRoleAssignData Data;
         private static readonly int Id = 16500;
         public static List<byte> playerIdList = new();
         public static OptionItem CoolDown;
-        static OptionItem AssingMadmate;
+        static OptionItem AssignMadmate;
         static List<byte> UsedPlayer = new();
         static Dictionary<byte, byte> SendList = new();
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.GhostRumour);
-            Data = GhostRoleAssingData.Create(Id + 1, CustomRoles.GhostRumour, CustomRoleTypes.Crewmate);
+            Data = GhostRoleAssignData.Create(Id + 1, CustomRoles.GhostRumour, CustomRoleTypes.Crewmate);
             CoolDown = FloatOptionItem.Create(Id + 2, "Cooldown", new(0f, 180f, 0.5f), 25f, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.GhostRumour]).SetParentRole(CustomRoles.GhostRumour);
-            AssingMadmate = BooleanOptionItem.Create(Id + 5, "AssgingMadmate", false, TabGroup.GhostRoles, false).SetParentRole(CustomRoles.GhostRumour)
+            AssignMadmate = BooleanOptionItem.Create(Id + 5, "AssgingMadmate", false, TabGroup.GhostRoles, false).SetParentRole(CustomRoles.GhostRumour)
                         .SetParent(CustomRoleSpawnChances[CustomRoles.GhostRumour]);
         }
 
@@ -29,7 +29,7 @@ namespace TownOfHost.Roles.Ghost
             playerIdList = new();
             UsedPlayer = new();
             SendList = new();
-            Data.SubRoleType = AssingMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
+            Data.SubRoleType = AssignMadmate.GetBool() ? CustomRoleTypes.Madmate : CustomRoleTypes.Crewmate;
         }
         public static void Add(byte playerId)
         {

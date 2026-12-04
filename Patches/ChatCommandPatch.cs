@@ -757,19 +757,19 @@ namespace TownOfHost
                             if (ch(cot))
                             {
                                 Main.NormalOptions.TryCast<NormalGameOptionsV11>().SetInt(Int32OptionNames.NumCommonTasks, cot);
-                                chc += Main.UseingJapanese ? $"通常タスクを{cot}にしました!\n" : $"CommonTask:{cot}\n";
+                                chc += Main.UsingJapanese ? $"通常タスクを{cot}にしました!\n" : $"CommonTask:{cot}\n";
                             }
                         if (args.Length > 2 && int.TryParse(args[2], out var lot))
                             if (ch(lot))
                             {
                                 Main.NormalOptions.TryCast<NormalGameOptionsV11>().SetInt(Int32OptionNames.NumLongTasks, lot);
-                                chc += Main.UseingJapanese ? $"ロングタスクを{lot}にしました!\n" : $"LongTask:{lot}\n";
+                                chc += Main.UsingJapanese ? $"ロングタスクを{lot}にしました!\n" : $"LongTask:{lot}\n";
                             }
                         if (args.Length > 3 && int.TryParse(args[3], out var sht))
                             if (ch(sht))
                             {
                                 Main.NormalOptions.TryCast<NormalGameOptionsV11>().SetInt(Int32OptionNames.NumShortTasks, sht);
-                                chc += Main.UseingJapanese ? $"ショートタスクを{sht}にしました!\n" : $"ShortTask:{sht}\n";
+                                chc += Main.UsingJapanese ? $"ショートタスクを{sht}にしました!\n" : $"ShortTask:{sht}\n";
                             }
                         if (chc == "")
                         {
@@ -935,7 +935,7 @@ namespace TownOfHost
                         canceled = true;
                         if (args.Length < 2)
                         {
-                            Logger.seeingame(Main.UseingJapanese ? "ロビーにいる全てのプレイヤーをホワイトリストに登録するぞ！"
+                            Logger.seeingame(Main.UsingJapanese ? "ロビーにいる全てのプレイヤーをホワイトリストに登録するぞ！"
                             : "I'm whitelisting every player in the lobby!");
                             //指定がない場合
                             foreach (var pc in AllPlayerControls)
@@ -955,7 +955,7 @@ namespace TownOfHost
                                 added = true;
                             }
                             if (!added)
-                                SendMessage(Main.UseingJapanese ? $"{targetname}って名前のプレイヤーがいないよっ..." : "そんな名前のプレイヤーはいません！", 0);
+                                SendMessage(Main.UsingJapanese ? $"{targetname}って名前のプレイヤーがいないよっ..." : "そんな名前のプレイヤーはいません！", 0);
                         }
                         break;
 
@@ -967,7 +967,7 @@ namespace TownOfHost
                         //モードがタスバトじゃない時はメッセージ表示
                         if (Options.CurrentGameMode != CustomGameMode.TaskBattle)
                         {
-                            __instance.AddChat(PlayerControl.LocalPlayer, Main.UseingJapanese ? "選択されているモードが<color=#9adfff>タスクバトル</color>のみ実行可能です。\nロビーにある設定から変えてみてね" : "Only the <color=#9adfff>Task Battle</color> mode is currently available. Try changing it from the settings in the lobby.");
+                            __instance.AddChat(PlayerControl.LocalPlayer, Main.UsingJapanese ? "選択されているモードが<color=#9adfff>タスクバトル</color>のみ実行可能です。\nロビーにある設定から変えてみてね" : "Only the <color=#9adfff>Task Battle</color> mode is currently available. Try changing it from the settings in the lobby.");
                             break;
                         }
 

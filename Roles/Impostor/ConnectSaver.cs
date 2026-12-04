@@ -37,7 +37,7 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
         target2 = byte.MaxValue;
         Max = OptionMaximum.GetFloat();
         usedcount = 0;
-        IsUseing = false;
+        IsUsing = false;
     }
     static OptionItem OptionKillCoolDown;
 
@@ -49,7 +49,7 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
     byte target2;
     static float Max;
     int usedcount;
-    bool IsUseing;
+    bool IsUsing;
     public static readonly CustomDeathReason[] deathReasons =
     {
         CustomDeathReason.Kill,CustomDeathReason.Suicide,CustomDeathReason.Revenge,CustomDeathReason.FollowingSuicide
@@ -74,20 +74,20 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
         sender.Writer.Write(usedcount);
         sender.Writer.Write(target1);
         sender.Writer.Write(target2);
-        sender.Writer.Write(IsUseing);
+        sender.Writer.Write(IsUsing);
     }
     public override void ReceiveRPC(MessageReader reader)
     {
         usedcount = reader.ReadInt32();
         target1 = reader.ReadByte();
         target2 = reader.ReadByte();
-        IsUseing = reader.ReadBoolean();
+        IsUsing = reader.ReadBoolean();
     }
 
-    public float CalculateKillCooldown() => IsUseing ? OptionTageKillCoolDown.GetFloat() : OptionKillCoolDown.GetFloat();
+    public float CalculateKillCooldown() => IsUsing ? OptionTageKillCoolDown.GetFloat() : OptionKillCoolDown.GetFloat();
     public override void AfterMeetingTasks()
     {
-        if (IsUseing) Main.AllPlayerKillCooldown[Player.PlayerId] = OptionTageKillCoolDown.GetFloat();
+        if (IsUsing) Main.AllPlayerKillCooldown[Player.PlayerId] = OptionTageKillCoolDown.GetFloat();
         else Main.AllPlayerKillCooldown[Player.PlayerId] = OptionKillCoolDown.GetFloat();
 
         if (!AmongUsClient.Instance.AmHost) return;
@@ -131,7 +131,7 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
             }
             else
             {
-                if (!IsUseing && voter.PlayerId != votedForId && Is(voter) && votedForId != SkipId && ((target1 != 255 && target2 == 255) || (target1 == 255 && target2 != 255)))
+                if (!IsUsing && voter.PlayerId != votedForId && Is(voter) && votedForId != SkipId && ((target1 != 255 && target2 == 255) || (target1 == 255 && target2 != 255)))
                 {
                     Tagech();
                     return false;
@@ -165,7 +165,7 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
             {
                 Utils.SendMessage(GetString("Skill.ConnectSaver"), Player.PlayerId);
                 usedcount++;//成功or失敗にかかわらず発動はした記録。
-                IsUseing = true;
+                IsUsing = true;
                 SendRPC();
             }
         }
@@ -176,7 +176,7 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
         var (killer, target) = info.AttemptTuple;
 
         if (info.IsFakeSuicide) return;
-        if (IsUseing && ((target.PlayerId == target1 && target1 != byte.MaxValue) || (target.PlayerId == target2 && target2 != byte.MaxValue)))
+        if (IsUsing && ((target.PlayerId == target1 && target1 != byte.MaxValue) || (target.PlayerId == target2 && target2 != byte.MaxValue)))
         {
             if (Is(killer))
             {
@@ -191,18 +191,18 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
             }
             target1 = byte.MaxValue;
             target2 = byte.MaxValue;
-            IsUseing = false;
+            IsUsing = false;
             SendRPC();
             CheckMurderPatch.TimeSinceLastKill[killer.PlayerId] = 0f;//無視してもキル連打はさせない。
             return;
         }
 
-        if (IsUseing && !(target.PlayerId == target1 || target.PlayerId == target2)) info.DoKill = false;//ターゲット生存中は他のキルは不可
+        if (IsUsing && !(target.PlayerId == target1 || target.PlayerId == target2)) info.DoKill = false;//ターゲット生存中は他のキルは不可
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
         seen ??= seer;
-        if (IsUseing && seer == Player)
+        if (IsUsing && seer == Player)
         {
             if ((seen.PlayerId == target1 && target1 != byte.MaxValue) || (seen.PlayerId == target2 && target2 != byte.MaxValue))
             {
@@ -216,7 +216,7 @@ public sealed class ConnectSaver : RoleBase, IImpostor, ISelfVoter
         //会議入ったらリセット
         target1 = byte.MaxValue;
         target2 = byte.MaxValue;
-        IsUseing = false;
+        IsUsing = false;
         SendRPC();
     }
     public static System.Collections.Generic.Dictionary<int, Achievement> achievements = new();

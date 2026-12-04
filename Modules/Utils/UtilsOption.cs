@@ -860,7 +860,7 @@ namespace TownOfHost
                 if (n != 0) text += $"<#cccccc>Neu:{n}   </color>";
                 if (a != 0) text += $"<#028760>Add:{a}   </color>";
                 if (l != 0) text += $"<#ff6be4>Love:{l}   </color>";
-                if (g != 0) text += $"<#8989d9>Gost:{g}   </color>";
+                if (g != 0) text += $"<#8989d9>Ghost:{g}   </color>";
             }
             return text;
         }

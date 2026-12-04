@@ -81,7 +81,7 @@ public sealed class Merlin : RoleBase, IRoomTasker
     }
     void IRoomTasker.ChangeRoom(PlainShipRoom TaskRoom)
     {
-        SendRPC_ChengeRoom(TaskRoom);
+        SendRPC_ChangeRoom(TaskRoom);
     }
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
@@ -95,10 +95,10 @@ public sealed class Merlin : RoleBase, IRoomTasker
         sender.Writer.WritePacked((int)RPC_Types.CompleteRoom);
         sender.Writer.Write(completeroom);
     }
-    public void SendRPC_ChengeRoom(PlainShipRoom TaskPSR)
+    public void SendRPC_ChangeRoom(PlainShipRoom TaskPSR)
     {
         using var sender = CreateSender();
-        sender.Writer.WritePacked((int)RPC_Types.ChengeRoom);
+        sender.Writer.WritePacked((int)RPC_Types.ChangeRoom);
         sender.Writer.Write((byte)TaskPSR.RoomId);
     }
     public override void ReceiveRPC(MessageReader reader)
@@ -106,7 +106,7 @@ public sealed class Merlin : RoleBase, IRoomTasker
         var iroomtasker = Player.GetRoleClass() is IRoomTasker roomTasker ? roomTasker : null;
         switch ((RPC_Types)reader.ReadPackedInt32())
         {
-            case RPC_Types.ChengeRoom:
+            case RPC_Types.ChangeRoom:
                 iroomtasker?.ReceiveRoom(Player.PlayerId, reader);
                 break;
             case RPC_Types.CompleteRoom:
@@ -120,7 +120,7 @@ public sealed class Merlin : RoleBase, IRoomTasker
 
     enum RPC_Types
     {
-        ChengeRoom,
+        ChangeRoom,
         CompleteRoom
     }
 }

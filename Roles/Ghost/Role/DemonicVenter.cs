@@ -15,7 +15,7 @@ namespace TownOfHost.Roles.Ghost
         public static void SetupCustomOption()
         {
             SetupRoleOptions(Id, TabGroup.GhostRoles, CustomRoles.DemonicVenter);
-            GhostRoleAssingData.Create(Id + 1, CustomRoles.DemonicVenter, CustomRoleTypes.Madmate);
+            GhostRoleAssignData.Create(Id + 1, CustomRoles.DemonicVenter, CustomRoleTypes.Madmate);
             CoolDown = FloatOptionItem.Create(Id + 2, "Cooldown", new(0f, 180f, 0.5f), 25f, TabGroup.GhostRoles, false)
                 .SetValueFormat(OptionFormat.Seconds).SetParent(CustomRoleSpawnChances[CustomRoles.DemonicVenter]).SetParentRole(CustomRoles.DemonicVenter);
         }

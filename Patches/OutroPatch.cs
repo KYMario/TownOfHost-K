@@ -147,7 +147,7 @@ namespace TownOfHost
 
             Camouflage.PlayerSkins.Clear();
             Statistics.Update();
-            CheckGetNomalAchievement.OnGameEnd();
+            CheckGetNormalAchievement.OnGameEnd();
             Achievements.UpdateAchievement();
         }
     }
@@ -245,7 +245,7 @@ namespace TownOfHost
                 {
                     LastGameSave.SeveImage();
                 },
-                Main.UseingJapanese ? "保存" : "Save")
+                Main.UsingJapanese ? "保存" : "Save")
             {
                 Scale = new(0.5f, 0.5f),
                 FontSize = 2f,

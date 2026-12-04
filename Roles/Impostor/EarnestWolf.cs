@@ -37,7 +37,7 @@ public sealed class EarnestWolf : RoleBase, IImpostor, IUsePhantomButton
     static OptionItem OptionKillCoolDown;
     static OptionItem OptionOverKillCanCount;
     static OptionItem OptionOverKillBairitu;
-    static OptionItem OptionNomalKillDistance;
+    static OptionItem OptionNormalKillDistance;
     static OptionItem OptionOverKillDistance;
     static OptionItem OptionOverKillDontKillM;
     static OptionItem OptionOverKillCantReport; static bool CantReport;
@@ -61,14 +61,14 @@ public sealed class EarnestWolf : RoleBase, IImpostor, IUsePhantomButton
         OptionKillCoolDown = FloatOptionItem.Create(RoleInfo, 10, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 25f, false).SetValueFormat(OptionFormat.Seconds);
         OptionOverKillCanCount = IntegerOptionItem.Create(RoleInfo, 11, OptionName.EarnestWolfOverKillCount, new(0, 15, 1), 2, false).SetZeroNotation(OptionZeroNotation.Infinity).SetValueFormat(OptionFormat.Times);
         OptionOverKillBairitu = FloatOptionItem.Create(RoleInfo, 12, OptionName.EarnestWolfOverBairitu, new(0.25f, 10f, 0.01f), 1.05f, false).SetValueFormat(OptionFormat.Multiplier);
-        OptionNomalKillDistance = StringOptionItem.Create(RoleInfo, 13, OptionName.EarnestWolfNomalKllDistance, EnumHelper.GetAllNames<OverrideKilldistance.KillDistance>(), 0, false);
+        OptionNormalKillDistance = StringOptionItem.Create(RoleInfo, 13, OptionName.EarnestWolfNomalKllDistance, EnumHelper.GetAllNames<OverrideKilldistance.KillDistance>(), 0, false);
         OptionOverKillDistance = StringOptionItem.Create(RoleInfo, 14, OptionName.EarnestWolfOverKillDistance, EnumHelper.GetAllNames<OverrideKilldistance.KillDistance>(), 2, false);
         OptionOverKillDontKillM = BooleanOptionItem.Create(RoleInfo, 15, OptionName.EarnestWolfOverKillDontKillM, false, false);
         OptionOverKillCantReport = BooleanOptionItem.Create(RoleInfo, 16, OptionName.EarnestWolfOverKillCantReport, false, false);
     }
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        AURoleOptions.KillDistance = OverKillMode ? OptionOverKillDistance.GetInt() : OptionNomalKillDistance.GetInt();
+        AURoleOptions.KillDistance = OverKillMode ? OptionOverKillDistance.GetInt() : OptionNormalKillDistance.GetInt();
         AURoleOptions.PhantomCooldown = 0;
     }
     public bool OnCheckMurderAsEarnestWolf(MurderInfo info)

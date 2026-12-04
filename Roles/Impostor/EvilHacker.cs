@@ -42,7 +42,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
 
         CustomRoleManager.OnMurderPlayerOthers.Add(HandleMurderRoomNotify);
         instances.Add(this);
-        NameAddmin.Clear();
+        NameAdmin.Clear();
     }
     public override void OnDestroy()
     {
@@ -67,7 +67,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
     private static bool canSeeKillFlash;
     private static bool canSeeMurderRoom;
     private static bool CanseeTaskTurn;
-    static Dictionary<byte, string> NameAddmin = new();
+    static Dictionary<byte, string> NameAdmin = new();
 
     private static HashSet<EvilHacker> instances = new(1);
 
@@ -96,7 +96,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         if (AddOns.Common.Amnesia.CheckAbilityreturn(Player)) return;
-        NameAddmin.Clear();
+        NameAdmin.Clear();
         if (!Player.IsAlive())
         {
             return;
@@ -133,7 +133,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
             }
             messagebuilder.Append(builder);
             messagebuilder.Append('\n');
-            NameAddmin.Add(list[index].PlayerId, builder.ToString());
+            NameAdmin.Add(list[index].PlayerId, builder.ToString());
 
             builder.Clear();
             index++;
@@ -199,7 +199,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
             {
                 var oldtext = text;
                 text = "";
-                NameAddmin.Clear();
+                NameAdmin.Clear();
                 var admins = AdminProvider.CalculateAdmin();
                 var builder = new StringBuilder(512);
 
@@ -227,8 +227,8 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
                         builder.Append('(').Append(GetString("Deadbody"));
                         builder.Append('×').Append(entry.NumDeadBodies).Append(')');
                     }
-                    NameAddmin.Add(list[index].PlayerId, builder.ToString());
-                    foreach (var data in NameAddmin)
+                    NameAdmin.Add(list[index].PlayerId, builder.ToString());
+                    foreach (var data in NameAdmin)
                     {
                         text += $"{data.Key} : {data.Value}";
                     }
@@ -236,7 +236,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
                     builder.Clear();
                     index++;
                 }
-                foreach (var data in NameAddmin)
+                foreach (var data in NameAdmin)
                 {
                     text += $"{data.Key} : {data.Value}";
                 }
@@ -274,7 +274,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
         var adminInfoText = "";
         if (CanseeTaskTurn || isForMeeting)
         {
-            if (!NameAddmin.TryGetValue(seen.PlayerId, out var Admin)) return "";
+            if (!NameAdmin.TryGetValue(seen.PlayerId, out var Admin)) return "";
             adminInfoText = "<color=#8cffff><size=1.5>" + Admin + "</color></size>";
         }
         if (!canSeeMurderRoom || seer != Player || seen != Player || activeNotifies.Count <= 0)

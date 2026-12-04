@@ -1,12 +1,11 @@
-using Hazel;
 using System.Linq;
 using AmongUs.GameOptions;
-using UnityEngine;
-
+using Hazel;
 using TownOfHost.Modules;
 using TownOfHost.Roles.Core;
 using TownOfHost.Roles.Core.Interfaces;
 using TownOfHost.Roles.Crewmate;
+using UnityEngine;
 using static TownOfHost.Roles.Core.Interfaces.ISchrodingerCatOwner;
 
 namespace TownOfHost.Roles.Neutral
@@ -47,7 +46,7 @@ namespace TownOfHost.Roles.Neutral
         public static OptionItem OptionDieKiller;
         public static OptionItem OptionDieKillerTIme;
         private static OptionItem OptionMisidentify; static bool IsMisidentify;
-        static OptionItem OptionCountChenge;
+        static OptionItem OptionCountChange;
         static OptionItem OptionCanSeeKillableTeammate;
         PlayerControl Killer;
         /// <summary>
@@ -86,7 +85,7 @@ namespace TownOfHost.Roles.Neutral
             OptionHasImpostorVision = BooleanOptionItem.Create(RoleInfo, 13, GeneralOption.ImpostorVision, true, false);
             OptionDieKiller = BooleanOptionItem.Create(RoleInfo, 14, Op.BakeCatDieKiller, true, false);
             OptionDieKillerTIme = FloatOptionItem.Create(RoleInfo, 15, Op.BakeCatDieKillerTime, new(0, 180, 1), 1, false, OptionDieKiller).SetValueFormat(OptionFormat.Seconds);
-            OptionCountChenge = BooleanOptionItem.Create(RoleInfo, 16, Op.BakeCatCountChenge, false, false);
+            OptionCountChange = BooleanOptionItem.Create(RoleInfo, 16, Op.BakeCatCountChenge, false, false);
             OptionCanSeeKillableTeammate = BooleanOptionItem.Create(RoleInfo, 17, Op.SchrodingerCatCanSeeKillableTeammate, false, false);
         }
         public override void ApplyGameOptions(IGameOptions opt)
@@ -158,7 +157,7 @@ namespace TownOfHost.Roles.Neutral
                     CanKill = true;
                     if (!Utils.RoleSendList.Contains(Player.PlayerId)) Utils.RoleSendList.Add(Player.PlayerId);
 
-                    if (OptionCountChenge.GetBool())
+                    if (OptionCountChange.GetBool())
                     {
                         MyState.SetCountType(killer.GetCustomRole().GetRoleInfo()?.CountType ?? CountTypes.Crew);
                         if (OptionDieKiller.GetBool())//死ぬならカウントが増えないようにキラーのカウントをクルーにしてやる

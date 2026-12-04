@@ -231,7 +231,7 @@ public sealed class PhantomThief : RoleBase, IKiller, IKillFlashSeeable, IRoomTa
     // 部屋タスク↓
     int? IRoomTasker.GetMaxTaskCount() => null;
     bool IRoomTasker.IsAssignRoomTask() => IsStolen is false && IsAssignRoomtask && Player.IsAlive();
-    void IRoomTasker.ChangeRoom(PlainShipRoom TaskRoom) => SendRPC_ChengeRoom(TaskRoom);
+    void IRoomTasker.ChangeRoom(PlainShipRoom TaskRoom) => SendRPC_ChangeRoom(TaskRoom);
     void IRoomTasker.OnComplete(int completeroom)
     {
         SendRPC_CompleteRoom(completeroom);
@@ -308,10 +308,10 @@ public sealed class PhantomThief : RoleBase, IKiller, IKillFlashSeeable, IRoomTa
         using var sender = CreateSender();
         sender.Writer.WritePacked((int)RPC_Types.CompleteRoom);
     }
-    public void SendRPC_ChengeRoom(PlainShipRoom TaskPSR)
+    public void SendRPC_ChangeRoom(PlainShipRoom TaskPSR)
     {
         using var sender = CreateSender();
-        sender.Writer.WritePacked((int)RPC_Types.ChengeRoom);
+        sender.Writer.WritePacked((int)RPC_Types.ChangeRoom);
         sender.Writer.Write((byte)TaskPSR.RoomId);
     }
     public override void ReceiveRPC(MessageReader reader)
@@ -322,7 +322,7 @@ public sealed class PhantomThief : RoleBase, IKiller, IKillFlashSeeable, IRoomTa
             case RPC_Types.SetTarget:
                 targetId = reader.ReadByte();
                 break;
-            case RPC_Types.ChengeRoom:
+            case RPC_Types.ChangeRoom:
                 iroomtasker?.ReceiveRoom(Player.PlayerId, reader);
                 break;
             case RPC_Types.CompleteRoom:
@@ -335,7 +335,7 @@ public sealed class PhantomThief : RoleBase, IKiller, IKillFlashSeeable, IRoomTa
     enum RPC_Types
     {
         SetTarget,
-        ChengeRoom,
+        ChangeRoom,
         CompleteRoom
     }
     public bool OverrideKillButtonText(out string text)
