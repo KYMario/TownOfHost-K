@@ -32,6 +32,9 @@ public class MeetingVoteManager
     public static void Start()
     {
         _instance = new();
+        // 会議ごとに最初のジャッジ裁定だけ追放を上書きする
+        MeetingHudPatch.SetJudgeOverrulePatch.CallerId = byte.MaxValue;
+        MeetingHudPatch.SetJudgeOverrulePatch.OverruleNonce = ushort.MinValue;
     }
 
     /// <summary>
