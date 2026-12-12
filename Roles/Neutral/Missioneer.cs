@@ -500,7 +500,31 @@ public sealed class Missioneer : RoleBase, IKiller, ISelfVoter, IAdditionalWinne
         Room = room is -5 ? null : (SystemTypes)room;
         AddWin = reader.ReadBoolean();
         var id = reader.ReadInt32();
-        ventpos = id is -1 ? (Vector3.zero, -1) : (ShipStatus.Instance.AllVents.FirstOrDefault(vent => vent.Id == id).transform.position, id);
+
+        // 非ホストMODクライアント
+        if (ventpos.id != id)
+        {
+            if (ventpos.id != -1)
+                GetArrow.Remove(Player.PlayerId, ventpos.ventpos);
+
+            if (id is -1 || ShipStatus.Instance == null)
+            {
+                ventpos = (Vector3.zero, -1);
+            }
+            else
+            {
+                var vent = ShipStatus.Instance.AllVents.FirstOrDefault(v => v.Id == id);
+                if (vent == null)
+                {
+                    ventpos = (Vector3.zero, -1);
+                }
+                else
+                {
+                    ventpos = (vent.transform.position, id);
+                    GetArrow.Add(Player.PlayerId, ventpos.ventpos);
+                }
+            }
+        }
     }
 
     public bool CheckWin(ref CustomRoles winnerRole) => AddWin && Player.IsAlive();
