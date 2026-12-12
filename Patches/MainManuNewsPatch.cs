@@ -1294,7 +1294,7 @@ public class ModNewsHistory
                 AllModNews.Add(news);
             }*/
             //100051
-            //100052            
+            //100052
             {
                 var news = new ModNews
                 {
@@ -2288,6 +2288,31 @@ public class ModNewsHistory
                     + "あ、皆様アンケートへのありがとうございます...!\n様々なご意見等これからに役立てまス...!\n\nそれでは...またどこかで逢いましょう...?\nby.夜藍"
                     ,
                     Date = "2026-10-31T00:00:00Z"
+                };
+                AllModNews.Add(news);
+            }
+            {
+                var news = new ModNews
+                {
+                    Number = 100085,
+                    Title = "1年が終わるってマ？",
+                    SubTitle = "<color=#00c1ff>Town Of Host-K v.51.14.33.2</color>",
+                    ShortTitle = "<color=#00c1ff>◆TOH-K v.51.14.33.2</color>",
+                    Text = "<size=80%>2026年最後のアップデートかなぁ？\n"
+                    + "<size=125%>【バグ修正】</size><size=50%>\n"
+                    + "・アンチテレポーターが梯子で壁に埋まる問題の修正\n"
+                    + "・カムバッカ―正常に動かない問題の修正\n"
+                    + "・カリスマスターの集合が出来ない問題の修正\n"
+                    + "・暗転対策のkfがリアクターを起動してしまう問題の修正\n"
+                    + "・非ホストMODクライアントに関する不具合の修正\n"
+                    + "・\n"
+                    + "\n<size=125%>【仕様変更】</size>\n"
+                    + "・ヴァルチャーがベイト食べれないように変更\n"
+                    + "\n<size=125%>【設定追加】</size>\n"
+                    + "・シェリフにアドミン、カメラ、バイタル見れない設定の追加\n"
+                    + "\n\nねむい。"
+                    ,
+                    Date = "2026-12-12T00:00:00Z"
                 };
                 AllModNews.Add(news);
             }
