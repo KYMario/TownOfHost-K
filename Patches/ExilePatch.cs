@@ -190,27 +190,7 @@ namespace TownOfHost
                     Logger.Info("タスクフェイズ開始", "Phase");
                 }, 0.52f, "AfterMeetingDeathPlayers Task");
                 if (Iscallassasin is false)
-                    _ = new LateTask(() =>
-                    {
-                        Main.AfterMeetingDeathPlayers.Do(x =>
-                        {
-                            var player = PlayerCatch.GetPlayerById(x.Key);
-                            var roleClass = CustomRoleManager.GetByPlayerId(x.Key);
-                            var requireResetCam = player?.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
-                            var state = PlayerState.GetByPlayerId(x.Key);
-                            Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}を{x.Value}で死亡させました", "AfterMeetingDeath");
-                            state.DeathReason = x.Value;
-                            player?.RpcExileV3();
-                            state.SetDead();
-                            if (x.Value == CustomDeathReason.Suicide)
-                                player?.SetRealKiller(player, true);
-                            if (requireResetCam)
-                                player?.ResetPlayerCam(1f);
-                            if (roleClass is Executioner executioner && executioner.TargetId == x.Key)
-                                Executioner.ChangeRoleByTarget(x.Key);
-                        });
-                        Main.AfterMeetingDeathPlayers.Clear();
-                    }, 0.6f, "AfterMeetingDeathPlayer", null);
+                    _ = new LateTask(GameEndChecker.ApplyAfterMeetingDeaths, 0.6f, "AfterMeetingDeathPlayer", null);
             }
             else
             {

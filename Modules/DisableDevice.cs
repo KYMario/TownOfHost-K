@@ -4,6 +4,7 @@ using HarmonyLib;
 using UnityEngine;
 
 using TownOfHost.Roles.Core;
+using TownOfHost.Roles.Crewmate;
 using TownOfHost.Roles.Ghost;
 using static TownOfHost.DisableDevice;
 using Hazel;
@@ -159,6 +160,8 @@ namespace TownOfHost
             ["AirshipVital"] = new(25.24f, -7.94f),
             ["FungleVital"] = new(-2.765f, -9.819f)
         };
+        public static bool SheriffNoCamera(PlayerControl player)
+            => player != null && player.Is(CustomRoles.Sheriff) && Sheriff.CantUseCamera?.GetBool() == true;
         public static float UsableDistance()
         {
             var Map = (MapNames)Main.NormalOptions.MapId;
@@ -194,6 +197,8 @@ namespace TownOfHost
 
             if (player.Is(CustomRoles.MassMedia)) return i == null;
 
+            if (player.Is(CustomRoles.Sheriff) && Sheriff.CantUseAdmin?.GetBool() == true) return i == null;
+
             return i ?? false;
         }
         public static bool VitealUsecheck(PlayerControl player, bool? i = null)
@@ -214,6 +219,8 @@ namespace TownOfHost
                 return i == null;
 
             if (player.Is(CustomRoles.MassMedia)) return i == null;
+
+            if (player.Is(CustomRoles.Sheriff) && Sheriff.CantUseVital?.GetBool() == true) return i == null;
 
             return i ?? false;
         }
@@ -338,7 +345,7 @@ namespace TownOfHost
                                 if (Vector2.Distance(PlayerPos, DevicePos["SkeldCamera"]) <= usableDistance)
                                 {
                                     doComms |= Options.DisableSkeldCamera.GetBool();
-                                    RoleDisable |= LogAndCamUsecheck(pc);
+                                    RoleDisable |= LogAndCamUsecheck(pc) || SheriffNoCamera(pc);
                                 }
                                 break;
                             case 1:
@@ -365,7 +372,7 @@ namespace TownOfHost
                                 if (Vector2.Distance(PlayerPos, DevicePos["PolusCamera"]) <= usableDistance)
                                 {
                                     doComms |= Options.DisablePolusCamera.GetBool();
-                                    RoleDisable |= LogAndCamUsecheck(pc);
+                                    RoleDisable |= LogAndCamUsecheck(pc) || SheriffNoCamera(pc);
                                 }
                                 if (Vector2.Distance(PlayerPos, DevicePos["PolusVital"]) <= usableDistance && (PlayerPos.y < -15.8f))
                                 {
@@ -391,7 +398,7 @@ namespace TownOfHost
                                 if (Vector2.Distance(PlayerPos, DevicePos["AirshipCamera"]) <= usableDistance)
                                 {
                                     doComms |= Options.DisableAirshipCamera.GetBool();
-                                    RoleDisable |= LogAndCamUsecheck(pc);
+                                    RoleDisable |= LogAndCamUsecheck(pc) || SheriffNoCamera(pc);
                                 }
                                 if (Vector2.Distance(PlayerPos, DevicePos["AirshipVital"]) <= usableDistance)
                                 {
@@ -526,8 +533,8 @@ namespace TownOfHost
                 case 0:
                     if (Options.DisableSkeldAdmin.GetBool() || AdminUsecheck(player) || forceSync)
                         admins[0].gameObject.GetComponent<CircleCollider2D>().enabled = AdminUsecheck(player, ignore);
-                    if (Options.DisableSkeldCamera.GetBool() || LogAndCamUsecheck(player) || forceSync)
-                        consoles.DoIf(x => x.name == "SurvConsole", x => x.gameObject.GetComponent<PolygonCollider2D>().enabled = LogAndCamUsecheck(player, ignore));
+                    if (Options.DisableSkeldCamera.GetBool() || LogAndCamUsecheck(player) || SheriffNoCamera(player) || forceSync)
+                        consoles.DoIf(x => x.name == "SurvConsole", x => x.gameObject.GetComponent<PolygonCollider2D>().enabled = SheriffNoCamera(player) ? false : LogAndCamUsecheck(player, ignore));
                     break;
                 case 1:
                     if (Options.DisableMiraHQAdmin.GetBool() || AdminUsecheck(player) || forceSync)
@@ -538,8 +545,8 @@ namespace TownOfHost
                 case 2:
                     if (Options.DisablePolusAdmin.GetBool() || AdminUsecheck(player) || forceSync)
                         admins.Do(x => x.gameObject.GetComponent<BoxCollider2D>().enabled = AdminUsecheck(player, ignore));
-                    if (Options.DisablePolusCamera.GetBool() || LogAndCamUsecheck(player) || forceSync)
-                        consoles.DoIf(x => x.name == "Surv_Panel", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = LogAndCamUsecheck(player, ignore));
+                    if (Options.DisablePolusCamera.GetBool() || LogAndCamUsecheck(player) || SheriffNoCamera(player) || forceSync)
+                        consoles.DoIf(x => x.name == "Surv_Panel", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = SheriffNoCamera(player) ? false : LogAndCamUsecheck(player, ignore));
                     if (Options.DisablePolusVital.GetBool() || VitealUsecheck(player) || forceSync)
                         consoles.DoIf(x => x.name == "panel_vitals", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = VitealUsecheck(player, ignore));
                     break;
@@ -556,8 +563,8 @@ namespace TownOfHost
                             x.gameObject.GetComponent<BoxCollider2D>().enabled = AdminUsecheck(player, reignore);
                         }
                     });
-                    if (Options.DisableAirshipCamera.GetBool() || LogAndCamUsecheck(player) || forceSync)
-                        consoles.DoIf(x => x.name == "task_cams", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = LogAndCamUsecheck(player, ignore));
+                    if (Options.DisableAirshipCamera.GetBool() || LogAndCamUsecheck(player) || SheriffNoCamera(player) || forceSync)
+                        consoles.DoIf(x => x.name == "task_cams", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = SheriffNoCamera(player) ? false : LogAndCamUsecheck(player, ignore));
                     if (Options.DisableAirshipVital.GetBool() || VitealUsecheck(player) || forceSync)
                         consoles.DoIf(x => x.name == "panel_vitals", x => x.gameObject.GetComponent<CircleCollider2D>().enabled = VitealUsecheck(player, ignore));
                     break;
@@ -586,6 +593,7 @@ namespace TownOfHost
         {
             if (Ability && PlayerControl.LocalPlayer.IsAlive()) return;
             if (PlayerControl.LocalPlayer.IsAlive() && DemonicCrusher.DemUseAbility) __instance.Close();
+            if (PlayerControl.LocalPlayer.IsAlive() && PlayerControl.LocalPlayer.Is(CustomRoles.Sheriff) && Sheriff.CantUseVital?.GetBool() == true) __instance.Close();
 
             if (PlayerControl.LocalPlayer.IsAlive())
             {
@@ -609,6 +617,7 @@ namespace TownOfHost
         public static void Postfix(PlanetSurveillanceMinigame __instance)
         {
             if (PlayerControl.LocalPlayer.IsAlive() && DemonicCrusher.DemUseAbility) __instance.Close();
+            if (PlayerControl.LocalPlayer.IsAlive() && PlayerControl.LocalPlayer.Is(CustomRoles.Sheriff) && Sheriff.CantUseCamera?.GetBool() == true) __instance.Close();
             if (PlayerControl.LocalPlayer.IsAlive() && __instance)
             {
                 if ((optTimeLimitCamAndLog > 0 && GameLogAndCamTimer > optTimeLimitCamAndLog)
@@ -625,6 +634,7 @@ namespace TownOfHost
         public static void Postfix(SurveillanceMinigame __instance)
         {
             if (PlayerControl.LocalPlayer.IsAlive() && DemonicCrusher.DemUseAbility) __instance.Close();
+            if (PlayerControl.LocalPlayer.IsAlive() && PlayerControl.LocalPlayer.Is(CustomRoles.Sheriff) && Sheriff.CantUseCamera?.GetBool() == true) __instance.Close();
 
             if (PlayerControl.LocalPlayer.IsAlive() && __instance)
             {
@@ -668,6 +678,11 @@ namespace TownOfHost
             if (PlayerControl.LocalPlayer.IsAlive() && DemonicCrusher.DemUseAbility)
             {
                 MapBehaviour.Instance.Close();
+                return;
+            }
+            if (PlayerControl.LocalPlayer.IsAlive() && PlayerControl.LocalPlayer.Is(CustomRoles.Sheriff) && Sheriff.CantUseAdmin?.GetBool() == true)
+            {
+                MapBehaviour.Instance?.Close();
                 return;
             }
             if (PlayerControl.LocalPlayer.IsAlive() && MapBehaviour.Instance && __instance)

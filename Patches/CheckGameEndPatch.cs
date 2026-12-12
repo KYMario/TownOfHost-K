@@ -23,18 +23,18 @@ namespace TownOfHost
     class GameEndChecker
     {
         private static GameEndPredicate predicate;
+        static float afterMeetingDeathWaitStart = -1f;
+        const float AfterMeetingDeathTimeout = 8f;
         public static bool Prefix()
         {
             if (!AmongUsClient.Instance.AmHost) return true;
 
             if (predicate == null)
             {
-                if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default)
-                {
-                    Logger.Warn("ゲーム終了判定が未初期化のため、現在のゲームモードに合わせて初期化します", "GameEndChecker");
-                    EnsurePredicate();
-                }
-                return false;
+                if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return false;
+                Logger.Warn("ゲーム終了判定が未初期化のため、現在のゲームモードに合わせて初期化します", "GameEndChecker");
+                EnsurePredicate();
+                if (predicate == null) return false;
             }
 
             //ゲーム終了しないモードで廃村以外の場合は中断
@@ -43,39 +43,17 @@ namespace TownOfHost
             //カススポエディターでは終了させたくないので中断
             if (CustomSpawnEditor.ActiveEditMode) return false;
 
-            //後追い処理等が終わってないなら中断
+            //後追いが残っていても、一定時間で打ち切って勝敗判定へ進む
             if (predicate is NormalGameEndPredicate && 0 < Main.AfterMeetingDeathPlayers.Count)
             {
-                if (3 < GameStates.turntimer && GameStates.task)
-                {
-                    try
-                    {
-                        Main.AfterMeetingDeathPlayers.Do(x =>
-                        {
-                            var player = PlayerCatch.GetPlayerById(x.Key);
-                            var roleClass = CustomRoleManager.GetByPlayerId(x.Key);
-                            var requireResetCam = player?.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
-                            var state = PlayerState.GetByPlayerId(x.Key);
-                            Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}を{x.Value}で死亡させました", "GameEndChecker");
-                            state.DeathReason = x.Value;
-                            player?.RpcExileV3();
-                            state.SetDead();
-                            if (x.Value == CustomDeathReason.Suicide)
-                                player?.SetRealKiller(player, true);
-                            if (requireResetCam)
-                                player?.ResetPlayerCam(1f);
-                            if (roleClass is Executioner executioner && executioner.TargetId == x.Key)
-                                Executioner.ChangeRoleByTarget(x.Key);
-                        });
-                        Main.AfterMeetingDeathPlayers.Clear();
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.Error($"{ex}", "GameEndDeath");
-                    }
-                }
-                else return false;
+                if (afterMeetingDeathWaitStart < 0f) afterMeetingDeathWaitStart = Time.unscaledTime;
+                bool ready = 3 < GameStates.turntimer && GameStates.task;
+                bool timedOut = Time.unscaledTime - afterMeetingDeathWaitStart > AfterMeetingDeathTimeout;
+                if (!ready && !timedOut) return false;
+                ApplyAfterMeetingDeaths();
+                afterMeetingDeathWaitStart = -1f;
             }
+            else afterMeetingDeathWaitStart = -1f;
             //廃村用に初期値を設定
             var reason = GameOverReason.ImpostorsByKill;
 
@@ -361,6 +339,39 @@ namespace TownOfHost
         private static WaitForSeconds WaitEndGameDelay => new(EndGameDelay);
         private const float EndGameDelay = 0.2f;
 
+        public static void ApplyAfterMeetingDeaths()
+        {
+            foreach (var x in Main.AfterMeetingDeathPlayers.ToArray())
+            {
+                try
+                {
+                    var player = PlayerCatch.GetPlayerById(x.Key);
+                    var state = PlayerState.GetByPlayerId(x.Key);
+                    if (player == null || state == null)
+                    {
+                        Logger.Warn($"会議後死亡の対象がいない id={x.Key}", "GameEndDeath");
+                        continue;
+                    }
+                    var roleClass = CustomRoleManager.GetByPlayerId(x.Key);
+                    var requireResetCam = player.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
+                    Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}を{x.Value}で死亡させました", "GameEndChecker");
+                    state.DeathReason = x.Value;
+                    player.RpcExileV3();
+                    state.SetDead();
+                    if (x.Value == CustomDeathReason.Suicide)
+                        player.SetRealKiller(player, true);
+                    if (requireResetCam)
+                        player.ResetPlayerCam(1f);
+                    if (roleClass is Executioner executioner && executioner.TargetId == x.Key)
+                        Executioner.ChangeRoleByTarget(x.Key);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"{ex}", "GameEndDeath");
+                }
+            }
+            Main.AfterMeetingDeathPlayers.Clear();
+        }
         private static void EnsurePredicate()
         {
             switch (Options.CurrentGameMode)

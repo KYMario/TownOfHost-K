@@ -51,6 +51,9 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner
     public static OptionItem CanKillAllAlive;
     public static OptionItem CanKillNeutrals;
     public static OptionItem CanKillLovers;
+    public static OptionItem CantUseAdmin;
+    public static OptionItem CantUseCamera;
+    public static OptionItem CantUseVital;
     enum OptionName
     {
         SheriffMisfireKillsTarget,
@@ -58,7 +61,10 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner
         SheriffCanKillAllAlive,
         SheriffCanKillNeutrals,
         SheriffCanKill,
-        SheriffCanKillLovers
+        SheriffCanKillLovers,
+        SheriffCantUseAdmin,
+        SheriffCantUseCamera,
+        SheriffCantUseVital,
     }
     public static Dictionary<CustomRoles, OptionItem> KillTargetOptions = new();
     public static Dictionary<ISchrodingerCatOwner.TeamType, OptionItem> SchrodingerCatKillTargetOptions = new();
@@ -85,6 +91,9 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner
         CanKillNeutrals = StringOptionItem.Create(RoleInfo, 14, OptionName.SheriffCanKillNeutrals, KillOption, 0, false);
         SetUpNeutralOptions(30);
         CanKillLovers = BooleanOptionItem.Create(RoleInfo, 16, OptionName.SheriffCanKillLovers, true, false);
+        CantUseAdmin = BooleanOptionItem.Create(RoleInfo, 17, OptionName.SheriffCantUseAdmin, false, false);
+        CantUseCamera = BooleanOptionItem.Create(RoleInfo, 18, OptionName.SheriffCantUseCamera, false, false);
+        CantUseVital = BooleanOptionItem.Create(RoleInfo, 19, OptionName.SheriffCantUseVital, false, false);
     }
     public static void SetUpNeutralOptions(int idOffset)
     {
