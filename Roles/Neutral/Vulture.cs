@@ -7,6 +7,7 @@ using UnityEngine;
 using TownOfHost.Roles.Core;
 using TownOfHost.Roles.Core.Interfaces;
 using Hazel;
+using TownOfHost.Roles.Crewmate;
 using TownOfHost.Roles.Vanilla;
 using System;
 
@@ -111,6 +112,13 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
     }
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportreson reason)
     {
+        // ベイトの死体は通報しても食べられない。セルフ通報を残すため、ヴァルチャーの通報自体も会議にしない
+        if (reporter.PlayerId == Player.PlayerId && IsUneatableBait(target))
+        {
+            reason = DontReportreson.Other;
+            Logger.Info($"{target?.PlayerName ?? "???"}はベイトなので食べられない", "Vulture");
+            return true;
+        }
         if (reporter.PlayerId == Player.PlayerId && target != null && !staticEatedPlayers.Contains(target?.PlayerId ?? 250))
         {
             UtilsGameLog.AddGameLog("Vultrue", $"{UtilsName.GetPlayerColor(Player)}: {UtilsName.GetPlayerColor(target)}をつまみぐい！");
@@ -155,6 +163,13 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
         }
 
         return false;
+    }
+    static bool IsUneatableBait(NetworkedPlayerInfo target)
+    {
+        if (target == null) return false;
+        var role = target.GetCustomRole();
+        if (role is CustomRoles.Bait or CustomRoles.MadBait) return true;
+        return target.Object?.GetRoleClass() is AllArounder allArounder && allArounder.NowRole is AllArounder.NowMode.Bait;
     }
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
