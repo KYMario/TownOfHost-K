@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Hazel;
 using TownOfHost.Roles.Core;
 using TownOfHost.Roles.Impostor;
+using UnityEngine;
 using static TownOfHost.Options;
 
 namespace TownOfHost.Roles.Ghost
@@ -15,6 +16,7 @@ namespace TownOfHost.Roles.Ghost
         public static OptionItem ResetAbilityCool;
         public static OptionItem Count;
         public static Dictionary<byte, int> Counts = new();
+        static readonly Dictionary<byte, float> LastUseTime = new();
         static OptionItem AssingMadmate;
         public static void SetupCustomOption()
         {
@@ -32,6 +34,7 @@ namespace TownOfHost.Roles.Ghost
         {
             playerIdList = new();
             Counts.Clear();
+            LastUseTime.Clear();
 
             CustomRoleManager.MarkOthers.Add(OtherMark);
             SubRoleRPCSender.AddHandler(CustomRoles.GhostReseter, ReceiveRPC);
@@ -40,16 +43,20 @@ namespace TownOfHost.Roles.Ghost
         public static void Add(byte playerId)
         {
             playerIdList.Add(playerId);
+            Counts[playerId] = Count.GetInt();
         }
         public static void UseAbility(PlayerControl pc, PlayerControl target)
         {
             if (pc.Is(CustomRoles.GhostReseter))
             {
+                if (LastUseTime.TryGetValue(pc.PlayerId, out var last) && Time.time - last < 1f) return;
+
                 if (!Counts.ContainsKey(pc.PlayerId))//登録前なら登録する
                     Counts.Add(pc.PlayerId, Count.GetInt());
 
                 if (Counts[pc.PlayerId] <= 0) return;
 
+                LastUseTime[pc.PlayerId] = Time.time;
                 Counts[pc.PlayerId]--;
                 SendRPC(pc.PlayerId);
 
@@ -72,8 +79,7 @@ namespace TownOfHost.Roles.Ghost
 
             if (seer == seen && seer.Is(CustomRoles.GhostReseter))
             {
-                var count = 0;
-                if (Counts.ContainsKey(seer.PlayerId)) count = Counts[seer.PlayerId];
+                var count = Counts.TryGetValue(seer.PlayerId, out var left) ? left : Count.GetInt();
                 return Utils.ColorString(UtilsRoleText.GetRoleColor(CustomRoles.GhostReseter).ShadeColor(-0.25f), $" ({count}/{Count.GetInt()})");
             }
             return "";
