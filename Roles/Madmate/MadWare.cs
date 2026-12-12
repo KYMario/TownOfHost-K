@@ -40,7 +40,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         RemoveSabotageCooldown = 0;
         IsKnowImposotr = false;
         CanUseAddon = false;
-        MyfixAmout = byte.MaxValue;
+        ClearFixRecord();
     }
     static bool canSeeKillFlash, canSeeDeathReason;
     static float ventCooldown, inventmaxtime;
@@ -62,6 +62,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     }
 
     byte MyfixAmout;
+    SystemTypes FixSabotageType;
     int HavePoint;
     public static float RemoveSabotageCooldown;
     private static void SetupOptionItem()
@@ -87,10 +88,17 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     public bool? CheckSeeDeathReason(PlayerControl seen) => canSeeDeathReason;
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
 
-    public override void Add() => RemoveSabotageCooldown = 0;
+    public override void Add()
+    {
+        RemoveSabotageCooldown = 0;
+        ClearFixRecord();
+    }
     public override void OnDestroy() => RemoveSabotageCooldown = 0;
+    public override void OnStartMeeting() => ClearFixRecord();
     public override void OnFixSabotage(PlayerControl player, SystemTypes systemTypes, byte amount)
     {
+        // 完了後に残った修復パケットは、次のサボタージュの参加扱いにしない
+        if (!Main.IsActiveSabotage) return;
         if (Main.SabotageType != systemTypes) return;
         if (GameStates.CalledMeeting) return;
         if (amount is 32 or 33) return;
@@ -98,6 +106,7 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         if (player.PlayerId == Player.PlayerId)
         {
             MyfixAmout = amount;
+            FixSabotageType = systemTypes;
             Logger.Info($"{player.PlayerId},Fix: {MyfixAmout}", "MadWare");
         }/* 別の人が修復した判定が来たら消すのも考えたが2人同時で修復などで検知できなさそう。
         else if (MyfixAmout == amount)
@@ -110,8 +119,8 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     public override void AfterSabotage(SystemTypes systemType)
     {
         if (AmongUsClient.Instance.AmHost is false) return;
-        // 解除している & 会議による解除でない
-        if (MyfixAmout is not byte.MaxValue && !GameStates.CalledMeeting)
+        // 今回のサボタージュを本人が修復している & 会議による解除でない
+        if (MyfixAmout is not byte.MaxValue && FixSabotageType == systemType && !GameStates.CalledMeeting)
         {
             var oldpoint = HavePoint;
             switch (systemType)
@@ -137,7 +146,13 @@ public sealed class MadWare : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
                 SendRpc();
             }
         }
+        ClearFixRecord();
+    }
+
+    void ClearFixRecord()
+    {
         MyfixAmout = byte.MaxValue;
+        FixSabotageType = SystemTypes.Hallway;
     }
 
     void CheckAbilityRelese(int oldpoint)
