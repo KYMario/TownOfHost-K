@@ -29,6 +29,7 @@ public static class HideVentAnimation
 {
     static readonly Dictionary<int, List<ClosedVentSprite>> ClosedVentSprites = new();
     static readonly HashSet<IntPtr> DropWriters = new();
+    static bool SendingStripped;
     static readonly HashSet<byte> HiddenFromOthers = new();
     static readonly HashSet<byte> ForcedInvisible = new();
     static readonly Dictionary<byte, int> HideEpoch = new();
@@ -53,6 +54,7 @@ public static class HideVentAnimation
     {
         ClosedVentSprites.Clear();
         DropWriters.Clear();
+        SendingStripped = false;
         HiddenFromOthers.Clear();
         ForcedInvisible.Clear();
         HideEpoch.Clear();
@@ -66,16 +68,7 @@ public static class HideVentAnimation
 
     public static bool ShouldHide()
     {
-        try
-        {
-            if (Options.HideVentAnimationFromVanilla == null || !Options.HideVentAnimationFromVanilla.GetBool()) return false;
-            if (AmongUsClient.Instance == null) return false;
-            return !GameStates.IsLobby;
-        }
-        catch
-        {
-            return false;
-        }
+        return false;
     }
 
     public static bool IsVentAnimationRpc(byte callId)
@@ -482,14 +475,133 @@ public static class HideVentAnimation
 
     static bool IsVentRpcBody(MessageReader sub)
     {
-        if (sub.Tag != 2 && sub.Tag != (byte)GameDataTypes.RpcFlag) return false;
-        if (sub.BytesRemaining < 1) return false;
-        try { sub.ReadPackedUInt32(); }
-        catch { return false; }
-        if (sub.BytesRemaining < 1) return false;
-        var callId = sub.ReadByte();
-        if (!IsVentAnimationRpc(callId)) return false;
-        return sub.BytesRemaining <= 5;
+        if (sub == null) return false;
+        var pos = sub.Position;
+        try
+        {
+            if (sub.Tag != 2 && sub.Tag != (byte)GameDataTypes.RpcFlag) return false;
+            if (sub.BytesRemaining < 1) return false;
+            sub.ReadPackedUInt32();
+            if (sub.BytesRemaining < 1) return false;
+            return IsVentAnimationRpc(sub.ReadByte());
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            sub.Position = pos;
+        }
+    }
+
+    static void CopyHazelMessage(MessageWriter writer, MessageReader reader)
+    {
+        writer.Write((ushort)reader.Length);
+        writer.Write(reader.Tag);
+        if (reader.Length > 0)
+            writer.Write(reader.ReadBytes(reader.Length));
+    }
+
+    public static bool TryCreateStrippedWriter(MessageWriter msg, out MessageWriter stripped)
+    {
+        stripped = null;
+        if (msg == null) return false;
+        MessageReader reader = null;
+        MessageWriter writer = null;
+        var removed = 0;
+        try
+        {
+            var data = msg.ToByteArray(false);
+            if (data == null || data.Length < 4) return false;
+            reader = MessageReader.Get(data);
+            writer = MessageWriter.Get(msg.SendOption);
+            while (reader.Position < reader.Length)
+            {
+                var part = reader.ReadMessage();
+                if (part.Tag is 5 or 6)
+                {
+                    if (part.BytesRemaining < 4) return false;
+                    var gameId = part.ReadInt32();
+                    var clientId = -1;
+                    if (part.Tag == 6 && part.BytesRemaining > 0)
+                        clientId = part.ReadPackedInt32();
+                    var kept = new List<MessageReader>();
+                    while (part.Position < part.Length)
+                    {
+                        var sub = part.ReadMessage();
+                        if (IsVentRpcBody(sub))
+                        {
+                            removed++;
+                            continue;
+                        }
+                        kept.Add(sub);
+                    }
+                    if (kept.Count == 0) continue;
+                    writer.StartMessage(part.Tag);
+                    writer.Write(gameId);
+                    if (part.Tag == 6) writer.WritePacked(clientId);
+                    foreach (var sub in kept)
+                        CopyHazelMessage(writer, sub);
+                    writer.EndMessage();
+                    continue;
+                }
+                if (IsVentRpcBody(part))
+                {
+                    removed++;
+                    continue;
+                }
+                CopyHazelMessage(writer, part);
+            }
+            if (removed <= 0)
+            {
+                writer.Recycle();
+                writer = null;
+                return false;
+            }
+            stripped = writer;
+            writer = null;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logger.Exception(ex, "VentLid");
+            return false;
+        }
+        finally
+        {
+            reader?.Recycle();
+            writer?.Recycle();
+        }
+    }
+
+    public static bool TrySendWithoutVentRpcs(Connection connection, MessageWriter msg, out SendErrors result)
+    {
+        result = SendErrors.None;
+        if (SendingStripped || connection == null || msg == null || !ShouldHide()) return false;
+        if (!PacketContainsVentRpc(msg)) return false;
+        if (!TryCreateStrippedWriter(msg, out var stripped))
+        {
+            Logger.Info($"開閉RPCを含む送信を遮断 len={msg.Length}", "VentLid");
+            return true;
+        }
+        Logger.Info($"開閉RPCを除いて送信 len={msg.Length}->{stripped.Length}", "VentLid");
+        if (stripped.Length <= 0)
+        {
+            stripped.Recycle();
+            return true;
+        }
+        SendingStripped = true;
+        try
+        {
+            result = connection.Send(stripped);
+        }
+        finally
+        {
+            SendingStripped = false;
+            stripped.Recycle();
+        }
+        return true;
     }
 
     public static string GetMessageTypeName(object message)
@@ -567,6 +679,7 @@ public static class HideVentAnimation
     {
         if (writer == null) return false;
         if (!DropWriters.Remove(writer.Pointer)) return false;
+        Logger.Info("開閉RPCの直接送信を遮断", "VentLid");
         writer.Recycle();
         return true;
     }
@@ -728,8 +841,7 @@ class HideVentStartRpcPatch
     public static void Prefix(byte callId, int targetClientId, ref bool __state)
     {
         __state = HideVentAnimation.ShouldHide()
-            && HideVentAnimation.IsVentAnimationRpc(callId)
-            && targetClientId < 0;
+            && HideVentAnimation.IsVentAnimationRpc(callId);
     }
     public static void Postfix(MessageWriter __result, bool __state)
     {
@@ -778,27 +890,14 @@ class HideVentQueuePatch
         => HideVentAnimation.RemoveQueuedVentMessages(queue);
 }
 
-[HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.SendOrDisconnect))]
-[HarmonyPriority(Priority.First)]
-class HideVentSendOrDisconnectPatch
-{
-    public static bool Prefix(MessageWriter msg, ref bool __runOriginal)
-    {
-        if (!HideVentAnimation.ShouldHide() || !HideVentAnimation.PacketContainsVentRpc(msg)) return true;
-        Logger.Info($"SendOrDisconnect で開閉RPCを遮断 len={msg.Length}", "VentLid");
-        __runOriginal = false;
-        return false;
-    }
-}
-
 [HarmonyPatch(typeof(Connection), nameof(Connection.Send))]
 [HarmonyPriority(Priority.First)]
 class HideVentConnectionSendPatch
 {
-    public static bool Prefix(MessageWriter msg, ref bool __runOriginal)
+    public static bool Prefix(Connection __instance, MessageWriter msg, ref SendErrors __result, ref bool __runOriginal)
     {
-        if (!HideVentAnimation.ShouldHide() || !HideVentAnimation.PacketContainsVentRpc(msg)) return true;
-        Logger.Info($"Connection.Send で開閉RPCを遮断 len={msg.Length}", "VentLid");
+        if (!HideVentAnimation.TrySendWithoutVentRpcs(__instance, msg, out var result)) return true;
+        __result = result;
         __runOriginal = false;
         return false;
     }
@@ -808,13 +907,39 @@ class HideVentConnectionSendPatch
 [HarmonyPriority(Priority.First)]
 class HideVentUdpSendPatch
 {
-    public static bool Prefix(MessageWriter msg, ref bool __runOriginal)
+    public static bool Prefix(UdpConnection __instance, MessageWriter msg, ref SendErrors __result, ref bool __runOriginal)
     {
-        if (!HideVentAnimation.ShouldHide() || !HideVentAnimation.PacketContainsVentRpc(msg)) return true;
-        Logger.Info($"UdpConnection.Send で開閉RPCを遮断 len={msg.Length}", "VentLid");
+        if (!HideVentAnimation.TrySendWithoutVentRpcs(__instance, msg, out var result)) return true;
+        __result = result;
         __runOriginal = false;
         return false;
     }
+}
+
+[HarmonyPatch(typeof(InnerNetServer), nameof(InnerNetServer.Broadcast))]
+[HarmonyPriority(Priority.First)]
+class HideVentServerBroadcastPatch
+{
+    public static void Prefix(ref MessageWriter msg, ref MessageWriter __state)
+    {
+        __state = null;
+        if (!HideVentAnimation.ShouldHide() || msg == null) return;
+        if (!HideVentAnimation.PacketContainsVentRpc(msg)) return;
+        if (HideVentAnimation.TryCreateStrippedWriter(msg, out var stripped))
+        {
+            Logger.Info($"ローカル転送から開閉RPCを除外 len={msg.Length}->{stripped.Length}", "VentLid");
+            __state = stripped;
+            msg = stripped;
+            return;
+        }
+        stripped = MessageWriter.Get(msg.SendOption);
+        Logger.Info($"ローカル転送の開閉RPCを遮断 len={msg.Length}", "VentLid");
+        __state = stripped;
+        msg = stripped;
+    }
+
+    public static void Postfix(MessageWriter __state)
+        => __state?.Recycle();
 }
 
 [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.HandleMessage))]

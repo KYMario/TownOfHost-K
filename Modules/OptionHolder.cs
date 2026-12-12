@@ -481,7 +481,6 @@ namespace TownOfHost
         public static OptionItem CantUseVentTrueCount;
         public static OptionItem MaxInVentMode;
         public static OptionItem MaxInVentTime;
-        public static OptionItem HideVentAnimationFromVanilla;
         public static OptionItem ResetDoorsEveryTurns;
         public static OptionItem DoorsResetMode;
         public static OptionItem DisableFungleSporeTrigger;
@@ -812,7 +811,6 @@ namespace TownOfHost
             CantUseVentTrueCount = IntegerOptionItem.Create(107010, "CantUseVentTrueCount", new(1, 15, 1), 5, TabGroup.MainSettings, false).SetValueFormat(OptionFormat.Players).SetParent(CantUseVentMode);
             MaxInVentMode = BooleanOptionItem.Create(107011, "MaxInVentMode", false, TabGroup.MainSettings, false).SetParent(MapModification);
             MaxInVentTime = FloatOptionItem.Create(107012, "MaxInVentTime", new(3f, 300, 0.5f), 30f, TabGroup.MainSettings, false).SetValueFormat(OptionFormat.Seconds).SetParent(MaxInVentMode);
-            HideVentAnimationFromVanilla = BooleanOptionItem.Create(107013, "HideVentAnimationFromVanilla", false, TabGroup.MainSettings, false).SetParent(MapModification);
 
             //タスク設定
             TaskOption = BooleanOptionItem.Create(107199, "TaskOption", false, TabGroup.MainSettings, false)
